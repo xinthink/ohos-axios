@@ -47,6 +47,7 @@ struct Index {
   @State startTime: number = 0;
   @State endTime: number = 0;
   @State maxBodyLength: number = -1;
+  @State maxContentLength: number = -1;
   baseUrl: string = DEMO_CONFIG.baseUrl;
   getUrl: string = DEMO_CONFIG.getUrl;
   postUrl: string = DEMO_CONFIG.postUrl;
@@ -232,7 +233,7 @@ struct Index {
             .margin({ bottom: 10 })
           TextInput({
             text: String(this.maxBodyLength),
-            placeholder: 'input your readTimeout',
+            placeholder: 'input your maxBodyLength',
             controller: this.controller
           })
             .placeholderColor(Color.Grey)
@@ -244,6 +245,31 @@ struct Index {
             .fontColor(Color.Black)
             .onChange((value: string) => {
               this.maxBodyLength = Number(value) ? Number(value) : -1;
+            })
+        }
+        .margin({ top: 10, bottom: 20 })
+        .alignItems(HorizontalAlign.Start)
+
+        //请求maxContentLength
+        Column() {
+          Text('MaxContentLength')
+            .fontSize(18)
+            .fontWeight(FontWeight.Bold)
+            .margin({ bottom: 10 })
+          TextInput({
+            text: String(this.maxContentLength),
+            placeholder: 'input your maxContentLength',
+            controller: this.controller
+          })
+            .placeholderColor(Color.Grey)
+            .placeholderFont({ size: 14, weight: 400 })
+            .caretColor(Color.Blue)
+            .width(400)
+            .height(40)
+            .fontSize(14)
+            .fontColor(Color.Black)
+            .onChange((value: string) => {
+              this.maxContentLength = Number(value) ? Number(value) : -1;
             })
         }
         .margin({ top: 10, bottom: 20 })
@@ -356,7 +382,8 @@ struct Index {
     instance.get<string, AxiosResponse<string>, null>(this.getUrl, {
       connectTimeout: this.connectTimeout,
       readTimeout: this.readTimeout,
-      maxBodyLength: this.maxBodyLength
+      maxBodyLength: this.maxBodyLength,
+      maxContentLength: this.maxContentLength
     }).then((res: AxiosResponse) => {
       this.status = res ? res.status : '';
       this.message = res ? JSON.stringify(res.data) : '';
@@ -379,7 +406,8 @@ struct Index {
       method: 'get',
       connectTimeout: this.connectTimeout,
       readTimeout: this.readTimeout,
-      maxBodyLength: this.maxBodyLength
+      maxBodyLength: this.maxBodyLength,
+      maxContentLength: this.maxContentLength
     }).then((res: AxiosResponse<InfoModel>) => {
       this.status = res ? res.status : '';
       this.message = res ? JSON.stringify(res.data) : '';
@@ -396,11 +424,11 @@ struct Index {
     this.clear()
     this.showUrl = this.getUrl
     this.startTime = new Date().getTime();
-
     axios.get<string, AxiosResponse<string>, null>(this.getUrl, {
       connectTimeout: this.connectTimeout,
       readTimeout: this.readTimeout,
-      maxBodyLength: this.maxBodyLength
+      maxBodyLength: this.maxBodyLength,
+      maxContentLength: this.maxContentLength
     }).then((res: AxiosResponse) => {
       this.status = res ? res.status : '';
       this.message = res ? JSON.stringify(res.data) : '';
@@ -427,7 +455,8 @@ struct Index {
       },
       connectTimeout: this.connectTimeout,
       readTimeout: this.readTimeout,
-      maxBodyLength: this.maxBodyLength
+      maxBodyLength: this.maxBodyLength,
+      maxContentLength: this.maxContentLength
     }).then((res: AxiosResponse<InfoModel>) => {
       this.status = res ? res.status : '';
       this.message = res ? JSON.stringify(res.data) : '';
@@ -449,7 +478,8 @@ struct Index {
     axios.put<string, AxiosResponse<string>, IdModel>(this.putUrl, { id: 590 }, {
       connectTimeout: this.connectTimeout,
       readTimeout: this.readTimeout,
-      maxBodyLength: this.maxBodyLength
+      maxBodyLength: this.maxBodyLength,
+      maxContentLength: this.maxContentLength
     }).then((res: AxiosResponse) => {
       this.status = res ? res.status : '';
       this.message = res ? JSON.stringify(res.data) : '';
@@ -471,6 +501,7 @@ struct Index {
       connectTimeout: this.connectTimeout,
       readTimeout: this.readTimeout,
       maxBodyLength: this.maxBodyLength,
+      maxContentLength: this.maxContentLength,
       data: {
         id: 591
       }
@@ -505,7 +536,8 @@ struct Index {
       method: 'get',
       connectTimeout: this.connectTimeout,
       readTimeout: this.readTimeout,
-      maxBodyLength: this.maxBodyLength
+      maxBodyLength: this.maxBodyLength,
+      maxContentLength: this.maxContentLength
     }).then((res: AxiosResponse<InfoModel[]>) => {
       this.status = res ? res.status : '';
       this.message = res ? JSON.stringify(res.data) : '';
@@ -536,7 +568,8 @@ struct Index {
       },
       connectTimeout: this.connectTimeout,
       readTimeout: this.readTimeout,
-      maxBodyLength: this.maxBodyLength
+      maxBodyLength: this.maxBodyLength,
+      maxContentLength: this.maxContentLength
     }).then((res: AxiosResponse<InfoModel>) => {
       this.status = res.status;
       this.message = JSON.stringify(res.data);
@@ -669,7 +702,8 @@ struct Index {
       },
       connectTimeout: this.connectTimeout,
       readTimeout: this.readTimeout,
-      maxBodyLength: this.maxBodyLength
+      maxBodyLength: this.maxBodyLength,
+      maxContentLength: this.maxContentLength
     }).then((res: AxiosResponse<InfoModel>) => {
       this.status = res ? res.status : '';
       this.message = res ? JSON.stringify(res.data) : '';
@@ -727,7 +761,8 @@ struct Index {
       },
       connectTimeout: this.connectTimeout,
       readTimeout: this.readTimeout,
-      maxBodyLength: this.maxBodyLength
+      maxBodyLength: this.maxBodyLength,
+      maxContentLength: this.maxContentLength
     }).then((res: AxiosResponse<InfoModel>) => {
       this.status = res ? res.status : '';
       this.message = res ? JSON.stringify(res.data) : '';
@@ -751,7 +786,8 @@ struct Index {
       responseType: 'array_buffer',
       connectTimeout: this.connectTimeout,
       readTimeout: this.readTimeout,
-      maxBodyLength: this.maxBodyLength
+      maxBodyLength: this.maxBodyLength,
+      maxContentLength: this.maxContentLength
     }).then((res: AxiosResponse) => {
       this.status = res ? res.status : '';
       if (res.data instanceof ArrayBuffer) {
@@ -781,7 +817,8 @@ struct Index {
       },
       connectTimeout: this.connectTimeout,
       readTimeout: this.readTimeout,
-      maxBodyLength: this.maxBodyLength
+      maxBodyLength: this.maxBodyLength,
+      maxContentLength: this.maxContentLength
     }).then((res: AxiosResponse) => {
       this.status = res ? res.status : '';
       this.message = res ? JSON.stringify(res.data) : '';
@@ -803,4 +840,3 @@ struct Index {
     this.endTime = 0;
   }
 }
-

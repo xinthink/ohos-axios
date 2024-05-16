@@ -334,7 +334,7 @@ export interface AxiosRequestConfig<D = any> {
   // xsrfHeaderName?: string;
   onUploadProgress?: (progressEvent: AxiosProgressEvent) => void;
   onDownloadProgress?: (progressEvent: AxiosProgressEvent) => void;
-  // maxContentLength?: number;
+  maxContentLength?: number;
   validateStatus?: ((status: number) => boolean) | null;
   maxBodyLength?: number;
   // maxRedirects?: number;

@@ -1,5 +1,6 @@
 # Changelog
 ## [v2.2.1-rc.2] 2024.05
+- 新增maxContentLength字段，支持定义HTTP响应的最大字节数
 - 新增maxBodyLength字段，支持定义网络请求内容的最大字节数
 - 新增readTimeout，支持设置读取超时
 - 新增connectTimeout，支持设置连接超时

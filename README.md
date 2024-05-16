@@ -286,6 +286,9 @@ const instance = axios.create({
     // `maxBodyLength`，指定网络请求内容的最大字节数(-1 表示无最大限制)
     // 如果请求内容的字节数超过 `maxBodyLength`，请求将被中断并抛出异常
     maxBodyLength: 5*1024*1024,
+    // `maxContentLength`，指定HTTP响应的最大字节数(-1 表示放开axios层限制),默认值为5*1024*1024，以字节为单位。最大值为100*1024*1024，以字节为单位
+    // 如果响应的最大字节数超过 `maxContentLength`，请求将被中断并抛出异常
+    maxContentLength: 5*1024*1024,
     // `adapter` 允许自定义处理请求，这使测试更加容易。
     // 返回一个 promise 并提供一个有效的响应 （参见 lib/adapters/README.md）。
     adapter: function (config) {

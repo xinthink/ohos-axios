@@ -56,26 +56,22 @@ export default isXHRAdapterSupported && function (config) {
         }
     })
 }
-
 /**
- * @param config 请求配置项
- * @param reject 失败回调
+ * @param data 需要计算字节的数据
  */
-const judgeMaxBodyLength = (config, reject) => {
-    // 计算请求体大小
-    let requestBodyLength = 0;
-    let requestData = config.data;
-    if (requestData) {
-        if (typeof requestData === 'string') {
+const calculateLength = (data) => {
+    let len = 0;
+    if (data) {
+        if (typeof data === 'string') {
             // 如果请求体是字符串，直接计算长度
-            requestBodyLength = buffer.byteLength(requestData, 'utf8');
-        } else if (buffer.isBuffer(requestData)) {
+            len = buffer.byteLength(data, 'utf8');
+        } else if (buffer.isBuffer(data)) {
             // 如果请求体是Buffer对象，直接获取长度
-            requestBodyLength = requestData.length;
+            len = data.length;
         } else {
             // 对象
-            let tmp = requestData;
-            if (utils.isFormData(requestData)) {
+            let tmp = data;
+            if (utils.isFormData(data)) {
                 function formDataToObject(formData) {
                     let object = {};
                     formData.forEach(function (value, key) {
@@ -83,17 +79,44 @@ const judgeMaxBodyLength = (config, reject) => {
                     });
                     return object;
                 }
-                tmp = formDataToObject(requestData);
+                tmp = formDataToObject(data);
             }
             // 如果请求体是对象，将其转换为字符串后计算长度
-            requestBodyLength = buffer.byteLength(JSON.stringify(tmp), 'utf8');
+            len = buffer.byteLength(JSON.stringify(tmp), 'utf8');
         }
     }
+    return len;
+}
+/**
+ * @param config 请求配置项
+ * @param reject 失败回调
+ */
+const judgeMaxBodyLength = (config, reject) => {
+    // 计算请求体大小
+    let requestBodyLength = calculateLength(config.data);
     if (config.maxBodyLength > -1 && requestBodyLength > config.maxBodyLength) {
         return reject(new AxiosError('Request body larger than maxBodyLength limit', AxiosError.ERR_BAD_REQUEST, config));
     }
 }
 /**
+ * @param data 响应数据
+ * @param config 请求配置项
+ * @param reject 失败回调
+ * @param lastRequest 请求实例
+ */
+const judgeMaxContentLength = (data, config, reject, lastRequest) => {
+    // 计算响应大小
+    let maxContentLength = calculateLength(data);
+    if (config.maxContentLength > -1 && maxContentLength > config.maxContentLength) {
+        return reject(new AxiosError(
+            'maxContentLength size of ' + config.maxContentLength + ' exceeded',
+            AxiosError.ERR_BAD_RESPONSE,
+            config,
+            lastRequest
+        ));
+    }
+}
+/**创建请求任务
  * @param config 请求配置项
  * @param reject 失败回调
  */
@@ -118,5 +141,3 @@ const setHttpConfig = (config, reject) => {
 export {
     setHttpConfig
 }
-
-
