@@ -45,6 +45,10 @@ function setOptions(config){
     } else {
         options.readTimeout = 0;
     }
+    // 设置响应消息的最大字节
+    if (utils.isNumber(config.maxContentLength)) {
+        options.maxLimit = config.maxContentLength;
+    }
     // 设置responseType
     if(!utils.isUndefined(config.responseType)){
         let responseType = config.responseType.toUpperCase()
@@ -118,6 +122,3 @@ export default (httpConfig, resolve, reject) => {
         httpRequest.destroy();
     });
 }
-
-
-
