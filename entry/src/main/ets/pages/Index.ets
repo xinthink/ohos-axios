@@ -603,6 +603,10 @@ struct Index {
       method: 'get',
       context: getContext(this),
       filePath: filePath,
+      connectTimeout: this.connectTimeout,
+      readTimeout: this.readTimeout,
+      maxBodyLength: this.maxBodyLength,
+      maxContentLength: this.maxContentLength,
       onDownloadProgress: (progressEvent: AxiosProgressEvent): void => {
         this.downloadProgress = progressEvent && progressEvent.loaded && progressEvent.total ? Math.ceil(progressEvent.loaded / progressEvent.total * 100) : 0;
       }

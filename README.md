@@ -667,12 +667,19 @@ axios.post<string, AxiosResponse<string>, FormData>('https://www.xxx.com/upload'
 #### 下载文件示例
 设置下载路径filePath（默认在'internal://cache/'路径下）。<br/>
 > 关于filePath<br/>
+若有context参数的情况：
 filePath:'workspace/test.txt'：默认路径下创建workspace路径，并将文件存储在workspace路径下。<br/>
 filePath:'test.txt'：将文件存储在默认路径下。<br/>
 filePath:'workspace/'：默认路径下创建workspace路径，并将文件存储在workspace路径下。<br/>
+若无context参数的情况：
+filePath:getContext(this).cacheDir+'/workspace/test.txt'：默认路径下创建workspace路径，并将文件存储在workspace路径下。<br/>
+filePath:getContext(this).cacheDir+'test.txt'：将文件存储在默认路径下。<br/>
+filePath:getContext(this).cacheDir+'workspace/'：默认路径下创建workspace路径，并将文件存储在workspace路径下。<br/>
+
 
 - 当前版本只支持 Stage 模型
   下载文件时，如果filePath已存在该文件则下载失败，下载之前需要先删除文件。
+- 下载参数去掉context
 
 ```javascript
 let filePath = getContext(this).cacheDir + '/blue.jpg'
@@ -685,7 +692,7 @@ try {
 axios({
   url: 'https://www.xxx.com/blue.jpg',
   method: 'get',
-  context: getContext(this),
+  // context: getContext(this),
   filePath: filePath ,
   onDownloadProgress: (progressEvent: AxiosProgressEvent): void => {
     console.info("progress: " + progressEvent && progressEvent.loaded && progressEvent.total ? Math.ceil(progressEvent.loaded / progressEvent.total * 100) : 0)

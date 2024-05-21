@@ -67,7 +67,21 @@ const deleteFile = (cacheDir, options) => {
     }
 }
 
-export { writeFile, deleteFile }
+/**
+ * read file content
+ * @param fullPath: full file path
+ */
+const readFile = (fullPath)=>{
+    let file = fs.openSync(fullPath, 0o2);
+    let stat = fs.lstatSync(fullPath);
+    let buf = new ArrayBuffer(stat.size);
+    fs.readSync(file.fd, buf);
+    fs.fsyncSync(file.fd);
+    fs.closeSync(file.fd);
+    return buf
+}
+
+export { writeFile, deleteFile, readFile }
 
 
 
