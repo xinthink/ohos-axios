@@ -15,81 +15,9 @@
 'use strict';
 
 import buildURL from '../../../lib/helpers/buildURL.js'
-import buildFullPath from '../../../lib/core/buildFullPath'
 import settle from "../../../lib/core/settle"
 import AxiosError from '../../../lib/core/AxiosError'
-import http from '@ohos.net.http'
-import utils from '../../utils'
-
-function setOptions(config){
-    let options = {
-        method: config.method.toUpperCase(),
-        header: config.headers, // 开发者根据自身业务需要添加header字段
-        maxLimit: -1 // 默认放开http request的5MB限制，在axios层的maxBodyLength进行长度限制
-    }
-    // 设置请求体
-    if (!utils.isUndefined(config.data)) { // 当使用POST请求时此字段用于传递内容
-        options.extraData = config.data
-    }
-    // 设置连接超时
-    if (utils.isNumber(config.connectTimeout)) {
-        options.connectTimeout = config.connectTimeout
-    }
-    // 设置读取超时
-    if (utils.isNumber(config.timeout)) {
-        options.readTimeout = config.timeout
-    }
-    // 设置读取超时
-    if (utils.isNumber(config.readTimeout)) {
-        options.readTimeout = config.readTimeout;
-    } else {
-        options.readTimeout = 0;
-    }
-    // 设置响应消息的最大字节
-    if (utils.isNumber(config.maxContentLength)) {
-        options.maxLimit = config.maxContentLength;
-    }
-    // 设置responseType
-    if(!utils.isUndefined(config.responseType)){
-        let responseType = config.responseType.toUpperCase()
-        switch (responseType) {
-            case 'STRING':
-                options.expectDataType = 0
-                break;
-            case 'OBJECT':
-                options.expectDataType = 1
-                break;
-            case 'ARRAY_BUFFER':
-                options.expectDataType = 2
-                break;
-        }
-    }
-
-    // 设置优先级
-    if(utils.isNumber(config.priority)){
-        options.priority = config.priority
-    }
-    // 设置caPath
-    if(config.caPath){
-        options.caPath = config.caPath
-    }
-    // 设置客户端证书
-    if(!utils.isUndefined(config.clientCert)){
-        options.clientCert = config.clientCert
-        // keyPasswd转换为keyPassword
-        let { keyPasswd: keyPassword, ...rest } = options.clientCert;
-        let clientCert = { ...rest, keyPassword };
-        // certType转换为大小字符
-        let certType =  clientCert.certType
-        clientCert.certType = certType ?  certType.toUpperCase() :  certType
-        options.clientCert = clientCert
-    }
-    // 设置代理
-    if(!utils.isUndefined(config.proxy)){
-        options.usingProxy = config.proxy
-    }
-    return options
-}
+import {setOptions} from './index'
 
 
 
@@ -116,6 +44,15 @@ export default (httpConfig, resolve, reject) => {
                 reject(err);
             }, response);
         } else {
+            // 发送请求：返回数据大于设置的maxContentLength时与原库保持一致
+            if(err.message==='Failed writing received data to disk/application') {
+                return reject(new AxiosError(
+                    'maxContentLength size of ' + config.maxContentLength + ' exceeded',
+                    AxiosError.ERR_BAD_RESPONSE,
+                    config,
+                    httpRequest
+                ));
+            }
             // 无网络或者url错误
             reject(new AxiosError(JSON.stringify(err), err.code, config, httpRequest, httpRequest));
         }

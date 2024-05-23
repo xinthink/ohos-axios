@@ -14,84 +14,117 @@
  */
 'use strict';
 
-import buildURL from '../../../lib/helpers/buildURL.js'
-import buildFullPath from '../../../lib/core/buildFullPath'
-import settle from "../../../lib/core/settle"
-import AxiosError from '../../../lib/core/AxiosError'
+import buildURL from '../../../lib/helpers/buildURL.js';
+import settle from "../../../lib/core/settle";
+import AxiosError from '../../../lib/core/AxiosError';
 import request from '@ohos.request';
+import fs from '@ohos.file.fs';
+import { setOptions, judgeMaxContentLength } from './index';
 
-function download(config, resolve, reject) {
-    var downloadTask;
-    let context = config.context
-    let fullPath = buildFullPath(config.baseURL, config.url);
+function download(httpConfig, resolve, reject) {
+    const { httpRequest,fullPath,config } = httpConfig;
+    let options = setOptions(config, options => {
+        // 添加filePath
+        if (config.filePath) {
+            options.filePath = config.filePath;
+        }
+    });
+    let response = {
+        data: null,
+        status: 0,
+        statusText: "",
+        headers: config.header,
+        config: config,
+        request: httpRequest
+    };
 
-    function settleResult(request, data, code) {
-        let response = {
-            data: data,
-            status: code,
-            statusText: "",
-            headers: config.header,
-            config: config,
-            request: request
-        };
+    function settleResult(data, code) {
+        response.data = data;
+        response.status = code;
         settle(function _resolve(value) {
             resolve(value);
         }, function _reject(err) {
             reject(err);
         }, response);
     }
-    // url校验
-    if (!fullPath) {
-        reject(new AxiosError("Cannot read properties of url!", AxiosError.ERR_BAD_OPTION, config, null, null));
-        return
-    } else if (typeof (fullPath) !== 'string') {
-        reject(new AxiosError("Url type should be character type！", AxiosError.ERR_BAD_OPTION_VALUE, config, null, null));
-        return
-    }
-    // 构建配置参数
-    let options = {
-        url: buildURL(fullPath, config.params, config.paramsSerializer),
-        description: 'download file!',
-        enableRoaming: true,
-        enableMetered: true,
-        title: 'download',
-        header: config.headers || {}
-    }
-    // 添加filePath
-    if (config.filePath) {
-        options.filePath = config.filePath
-    }
+
     // 发送下载请求
     try {
-        request.downloadFile(context, options).then((data) => {
-
-            downloadTask = data
+        const fileStream = fs.createStreamSync(options.filePath, "a+");
+        httpRequest.on("headersReceive", (header) => {
+            response.headers = header;
+            const totalSize = Number(header['content-length']);
+            if(totalSize) {
+                judgeMaxContentLength(totalSize, config, reject, httpRequest,(valid)=>{
+                    // 校验失败，移除监听
+                    if(!valid) {
+                        removeEvent(httpRequest);
+                        fileStream.close();
+                    }
+                });
+            }
+        });
+        // 用于订阅HTTP流式响应数据接收进度事件
+        httpRequest.on('dataReceiveProgress', ({receiveSize,totalSize}) => {
             if (typeof config.onDownloadProgress === 'function') {
-                downloadTask.on('progress', (loaded, total) => {
-                    // onDownloadProgress的参数只有一个progressEvent，构建progressEvent
-                    config.onDownloadProgress({
-                        loaded: loaded,
-                        total: total
-                    })
+                config.onDownloadProgress({
+                    loaded: receiveSize,
+                    total: totalSize
                 })
             }
-
-            // 下载失败
-            downloadTask.on('fail', function callBack(err) {
-                reject(new AxiosError(err.toString(), null, config, request, request));
-            });
-            // 完成下载
-            downloadTask.on('complete', () => {
-                settleResult(request, 'download success!', 200)
-            })
-        }).catch(error => {
-            reject(new AxiosError(error, AxiosError.ERR_NETWORK, config, request, request));
-        })
+        });
+        httpRequest.on('dataReceive', (arraybuffer) => {
+            try {
+                if (fileStream.writeSync(arraybuffer)) {
+                    // 如果写入成功，则不需要定时器
+                    return;
+                }
+                // 如果写入失败，则加入定时器，控制写入速度
+                const timer = setTimeout(() => {
+                    if (fileStream.writeSync(arraybuffer)) {
+                        // 写入成功，则清空定时器
+                        clearTimeout(timer);
+                    }
+                }, 1000);
+            } catch (err) {
+                removeEvent(httpRequest);
+                let s = JSON.stringify(err);
+                reject(new AxiosError(s, AxiosError.ERR_BAD_RESPONSE, config, request, request));
+            }
+        });
+        // 用于订阅HTTP流式响应数据接收完毕事件
+        httpRequest.on('dataEnd', () => {
+            removeEvent(httpRequest);
+            fileStream.close()
+            settleResult('download success!', 200);
+        });
+        // 填写http请求的url地址，可以带参数也可以不带参数。URL地址需要开发者自定义。GET请求的参数可以在extraData中指定
+        httpRequest.requestInStream(buildURL(fullPath, config.params, config.paramsSerializer), options,
+            (err, data) => {
+                response.status = data;
+                if (!err) {
+                } else {
+                    removeEvent(httpRequest);
+                    reject(new AxiosError(JSON.stringify(err), null, config, request, request));
+                }
+            }
+        )
+    } catch (err) {
+        removeEvent(httpRequest);
+        let s = JSON.stringify(err);
+        reject(new AxiosError(s, AxiosError.ERR_BAD_OPTION_VALUE, config, request, request));
     }
-    catch(err){
-        let s = JSON.stringify(err)
-        reject(new AxiosError(err, AxiosError.ERR_BAD_OPTION_VALUE, config, request, request));
-    }
+}
+// 移除监听
+const removeEvent = (httpRequest) => {
+    httpRequest.off('headersReceive');
+    // 取消订阅HTTP流式响应数据接收事件
+    httpRequest.off('dataReceive');
+    // 取消订阅HTTP流式响应数据接收进度事件
+    httpRequest.off('dataReceiveProgress');
+    httpRequest.off('dataEnd');
+    // 当该请求使用完毕时，调用destroy方法主动销毁
+    httpRequest.destroy();
 }
 
 export default download
