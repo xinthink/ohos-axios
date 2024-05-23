@@ -649,6 +649,10 @@ struct Index {
         console.info(TAG, JSON.stringify(progressEvent))
         this.uploadProgress = progressEvent && progressEvent.loaded && progressEvent.total ? Math.ceil(progressEvent.loaded / progressEvent.total * 100) : 0;
       },
+      connectTimeout: this.connectTimeout,
+      readTimeout: this.readTimeout,
+      maxContentLength: this.maxContentLength,
+      maxBodyLength: this.maxBodyLength
     }).then((res: AxiosResponse<UploadModel>) => {
       this.status = res ? res.status : '';
       this.message = res ? JSON.stringify(res.data) : '';

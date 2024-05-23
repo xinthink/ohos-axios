@@ -591,9 +591,10 @@ openssl s_client -connect host:port 2>&1 < /dev/null \
 #### 上传文件示例
 - 上传文件需要单独导入FormData模块
 - 当前版本只支持 Stage 模型
-- 上传类型支持uri和ArrayBuffer，uri支持“internal”协议类型，仅支持"internal"协议类型，"internal://cache/"为必填字段，示例： internal://cache/path/to/file.txt
+- 上传类型支持uri和ArrayBuffer，uri支持“internal”协议类型和沙箱路径，仅支持"internal"协议类型，"internal://cache/"为必填字段，示例： internal://cache/path/to/file.txt;沙箱路径示例：cacheDir + '/hello.txt'
 - 请求的表单数据值为string类型
 - 支持设置多部分表单数据的数据名称和数据类型类型
+- 上传参数context:当uri为沙箱路径，无需传参context；若uri为“internal”协议类型，必须传参context
 
 ##### 当上传的内容为ArrayBuffer时，用法如下
 
@@ -648,6 +649,7 @@ import { FormData } from '@ohos/axios'
 
 let formData = new FormData()
 formData.append('file', 'internal://cache/blue.jpg')
+// formData.append('file', cacheDir + '/hello.txt'); uri支持传入沙箱路径
 
 // 发送请求
 axios.post<string, AxiosResponse<string>, FormData>('https://www.xxx.com/upload', formData, {

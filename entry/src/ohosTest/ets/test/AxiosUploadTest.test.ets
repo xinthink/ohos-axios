@@ -231,5 +231,117 @@ export default function AxiosUploadTest() {
         done()
       })
     })
+    // Upload using fd path
+    it('upload_filepath_fd', 7, async (done: Function) => {
+      let context: Context = GlobalContext.getContext().getObject("context") as Context;
+      let cacheDir: string = context.cacheDir;
+      let ca: Uint8Array = await context.resourceManager.getRawFileContent("oneWayAuth/ca.pem");
+
+      try {
+        writeFile(cacheDir, 'ca.pem', ca.buffer)
+      }catch (err){
+        hilog.info(DOMAIN, TAG, " upload_filepath error: " +JSON.stringify(err) );
+        expect().assertFail()
+      }
+
+      let formData = new FormData()
+      formData.append('file', cacheDir+'/ca.pem');
+      let startTime = new Date().getTime()
+      axios.post<UploadResultModel, AxiosResponse<UploadResultModel>, FormData>(config.uploadUrl, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      }).then((res: AxiosResponse<UploadResultModel>) => {
+        let endTime = new Date().getTime()
+        let averageTime = (endTime - startTime) * 1000 / HTTP_COUNT
+        hilog.info(DOMAIN, TAG, " upload_filepath averageTime: " + averageTime + ' μs');
+        expect(res.data.msg === 'success').assertTrue()
+        done()
+      })
+    })
+    // 设置caPath
+    it('upload_caPath_pem', 8, async (done: Function) => {
+      let context: Context = GlobalContext.getContext().getObject("context") as Context;
+      let cacheDir: string = context.cacheDir;
+      let filesDir: string = context.filesDir;
+      let path_ca = filesDir + "/ca.crt"; // 根证书路径
+      let path_client = filesDir + "/client.p12"; // 客户端证书路径
+      let path_key = filesDir + "/client.key"; // 客户端密码路径
+      try {
+        writeFile(cacheDir, 'upload_caPath_pem.txt', '设置证书测试')
+      }catch (err){
+        hilog.info(DOMAIN, TAG, " file error: " +JSON.stringify(err) );
+        expect().assertFail()
+      }
+      try {
+        writeFile(path_ca,"/ca.crt" , '这是ca证书')
+      }catch (err){
+        hilog.info(DOMAIN, TAG, " file error: " +JSON.stringify(err) );
+        expect().assertFail()
+      }
+      try {
+        writeFile(path_client, 'client.p12', '这是ca证书')
+      }catch (err){
+        hilog.info(DOMAIN, TAG, " file error: " +JSON.stringify(err) );
+        expect().assertFail()
+      }
+      try {
+        writeFile(path_key, 'client.key', '这是ca证书')
+      }catch (err){
+        hilog.info(DOMAIN, TAG, " file error: " +JSON.stringify(err) );
+        expect().assertFail()
+      }
+      let formData = new FormData()
+      formData.append('file', cacheDir+'/upload_caPath_pem.txt');
+      let startTime = new Date().getTime()
+      axios.post<UploadResultModel, AxiosResponse<UploadResultModel>, FormData>(config.uploadUrl, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        },
+        caPath: path_ca,
+        clientCert: {
+          certPath: path_client,
+          certType: 'p12',
+          keyPath: path_key,
+        },
+        context: context
+      }).then((res: AxiosResponse<UploadResultModel>) => {
+        let endTime = new Date().getTime()
+        let averageTime = (endTime - startTime) * 1000 / HTTP_COUNT
+        hilog.info(DOMAIN, TAG, " upload_onUploadProgress averageTime: " + averageTime + ' μs');
+        expect(res.data.msg === 'success').assertTrue()
+        done()
+      })
+    })
+    // 设置proxy
+    it('upload_proxy', 9, async (done: Function) => {
+      let context: Context = GlobalContext.getContext().getObject("context") as Context;
+      let cacheDir: string = context.cacheDir;
+      try {
+        writeFile(cacheDir, 'upload_caPath_pem.txt', '这是证书啦')
+      }catch (err){
+        hilog.info(DOMAIN, TAG, " file error: " +JSON.stringify(err) );
+        expect().assertFail()
+      }
+      let formData = new FormData()
+      formData.append('file', cacheDir+'/upload_caPath_pem.txt');
+      let startTime = new Date().getTime()
+      axios.post<UploadResultModel, AxiosResponse<UploadResultModel>, FormData>(config.uploadUrl, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        },
+        proxy:{
+          host: XTS_CONFIG.host,
+          port: 4000,
+          exclusionList: []
+        }
+      }).then((res: AxiosResponse<UploadResultModel>) => {
+        let endTime = new Date().getTime()
+        let averageTime = (endTime - startTime) * 1000 / HTTP_COUNT
+        hilog.info(DOMAIN, TAG, " upload_onUploadProgress averageTime: " + averageTime + ' μs');
+        expect(res.data.msg === 'success').assertTrue()
+        done()
+      })
+    })
   })
 }
