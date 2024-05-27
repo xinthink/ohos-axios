@@ -32,7 +32,7 @@ export default isXHRAdapterSupported && function (config) {
         const httpConfig = setHttpConfig(config, reject);
         if (config.data && config.data instanceof FormData && config.method.toUpperCase() === 'POST') {
             // 上传
-            upload(config, resolve, reject);
+            upload(httpConfig, resolve, reject);
         } else if (config.filePath) {
             // 下载。如果文件已存在，则直接返回错误。
             try {
@@ -115,6 +115,7 @@ const judgeMaxBodyLength = (config, reject) => {
  * @param config 请求配置项
  * @param reject 失败回调
  * @param lastRequest 请求实例
+ * @param handle 校验后回调
  */
 const judgeMaxContentLength = (data, config, reject, lastRequest, handle) => {
     // 计算响应大小

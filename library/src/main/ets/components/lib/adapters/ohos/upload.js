@@ -15,66 +15,13 @@
 
 'use strict';
 
-import buildURL from '../../../lib/helpers/buildURL.js'
-import buildFullPath from '../../../lib/core/buildFullPath'
-import settle from "../../../lib/core/settle"
-import AxiosError from '../../../lib/core/AxiosError'
-import { deleteFile, writeFile } from '../../fileFs'
-import request from '@ohos.request';
+import buildURL from '../../../lib/helpers/buildURL.js';
+import settle from "../../../lib/core/settle";
+import AxiosError from '../../../lib/core/AxiosError';
+import buffer from '@ohos.buffer';
+import { setOptions, judgeMaxContentLength } from './index';
 
-const axios_temp = 'axios_temp'
-
-/**
- * 获取 file 和 data
- * 1.如果是uri，直接从config.data中取值并且返回
- * 2.如果是ArrayBuffer，存储到本地临时目录并且返回路径
- * 3.如果是字符，存储到本地临时目录并且返回路径
- * @param requestData
- * @param reject
- */
-function getFileList(requestData, reject, cacheDir) {
-    let files = []
-    let data = []
-    requestData.forEach((value, key, option) => {
-        if (typeof (value) === 'string' && (value.indexOf('internal://') == 0)) { // uri
-            let filename = option && option.filename ? option.filename : getFileNameByPath(value)
-            let type = option && option.type ? option.type : getType(filename)
-            files.push({
-                filename: filename || '',
-                name: key,
-                uri: value,
-                type: type || ''
-            })
-        }
-        else if (value instanceof ArrayBuffer) { // ArrayBuffer
-            // 将arrayBuffer暂存至本地目录
-            let defaultName = "default" + Date.now();
-            let filename = !option ? defaultName : (typeof (option) === 'string') ? option : (option.filename ? option.filename : defaultName) ;
-            let type = option && option.type ? option.type : ''
-            try {
-                writeFile(`${cacheDir}/${axios_temp}`, filename, value)
-            } catch (err) {
-                reject(new AxiosError('The file operation failed with error message: ' + JSON.stringify(err), AxiosError.ERR_BAD_OPTION, null, null, null));
-            }
-            files.push({
-                filename: filename,
-                name: key,
-                uri: `internal://cache/${axios_temp}/${filename}`,
-                type: type
-            })
-        } else {
-            data.push({
-                name: key,
-                value: value
-            })
-        }
-    })
-    return {
-        files: files,
-        data: data
-    }
-}
-
+const part = '/data/storage/';
 
 /**
  * 根据已知文件路径，获取文件名。例如输入: internal://cache/temp.jpg, 输出: temp.jpg
@@ -87,13 +34,102 @@ function getFileNameByPath(path) {
 }
 
 /**
+ * 获取 file：  name、contentType、remoteFileName、data、 filePath
+ * 1.如果是uri，filePath 直接赋值
+ * 2.如果是ArrayBuffer，data 直接赋值，若有option给remoteFileName赋值
+ * 3.如果是字符， 存入临时变量data[]，然后给remoteFileName 赋值
+ * @param requestData
+ * @param reject
+ */
+function getFileList(requestData, reject, cacheDir) {
+    let files = [];
+    let data = [];
+    requestData.forEach((value, key, option) => {
+        // 如果data为空，则必须设置filePath
+        if (typeof (value) === 'string' && value.indexOf('internal://') == 0 && cacheDir) { // uri
+            // 1、兼容：internal:// + context
+            let filename = option && option.filename ? option.filename : getFileNameByPath(value)
+            let type = option && option.type ? option.type : getType(filename)
+            let restStr = value.split('internal://')[1]
+            let defaultDir = cacheDir.split('/cache')[0]
+            files.push({
+                name: key,
+                contentType: type,
+                remoteFileName: filename,
+                data: '',
+                filePath: defaultDir + '/' + restStr
+            })
+        } else if (typeof (value) === 'string' && value.indexOf(part) == 0) {
+            let filename = option && option.filename ? option.filename : getFileNameByPath(value)
+            let type = option && option.type ? option.type : getType(filename)
+            files.push({
+                name: key,
+                contentType: type,
+                remoteFileName: filename,
+                data: '',
+                filePath: value
+            })
+        } else if (value instanceof ArrayBuffer) { // ArrayBuffer
+            // 如果data有值，则filePath不会生效
+            let defaultName = "default" + Date.now();
+            let filename = !option ? defaultName : (typeof (option) === 'string') ? option : (option.filename ? option.filename : defaultName);
+            let type = option && option.type ? option.type : ''
+            let contentType = getType(filename)
+            files.push({
+                name: key,
+                contentType: type || contentType || '',
+                remoteFileName: filename,
+                data: value,
+                filePath: ''
+            })
+        } else {
+            data.push({
+                name: key,
+                value: value
+            });
+        }
+    })
+    const fileItem = files[0];
+    if (data && data.length) {
+        let filename = data[0].value;
+        if(isValidFileName(filename)) {
+            let contentType = getType(filename);
+            files[0].contentType = contentType;
+            fileItem.contentType = contentType;
+        }
+    }
+    const fileParamValid = fileItem && fileItem.name && fileItem.contentType && (fileItem.data || fileItem.filePath);
+    if (!(data && data.length) && !fileParamValid) {
+        return reject(new AxiosError('The file operation failed with error params', AxiosError.ERR_BAD_OPTION, null, null, null));
+    }
+    return {
+        files: files,
+        data: data
+    }
+}
+/**
+ * 判断是否为文件名
+ * str: 文件名
+ */
+function isValidFileName(str) {
+    // Windows文件路径格式
+    var windowsPattern = /^[a-zA-Z]:\\\\[^\\\\]*\\\\[^\\\\]*\\\\.[^\\\\]*$/;
+    // Unix文件路径格式
+    var unixPattern = /^[a-zA-Z0-9._-]+(\\.[a-zA-Z0-9._-]+)*$/;
+
+    // 使用正则匹配，返回布尔值
+    return windowsPattern.test(str) || unixPattern.test(str);
+}
+
+
+/**
  * 根据已知文件路径，获取后缀名
  * path: 文件路径
  */
 function getType(filename) {
     if (!filename) return ''
     let index = filename.lastIndexOf(".");
-    let type = index > -1 ? filename.substr(index + 1) : '';
+    let type = index > -1 ? filename.substr(index) : '';
     return type;
 }
 
@@ -103,87 +139,102 @@ function getType(filename) {
  * @param resolve
  * @param reject
  */
-async function upload(config, resolve, reject) {
-    let uploadTask;
-    let context = config.context
-    let requestData = config.data;
-    let fullPath = buildFullPath(config.baseURL, config.url);
-
-    // 根据Stage模型和FA模型分别获取临时缓存目录
-    let cacheDir = ''
-    if (!context || !requestData) reject(new AxiosError('Cannot read properties, please check the parameters!', AxiosError.ERR_BAD_OPTION, null, null, null));
-    try {
-        if (context.cacheDir) {
-            cacheDir = context.cacheDir
-        } else {
-            let result = await context.getCacheDir()
-            cacheDir = result ? result : reject(new AxiosError('Cannot read properties, please check the parameters!', AxiosError.ERR_BAD_OPTION, null, null, null));
-        }
-    } catch (err) {
-        reject(new AxiosError(err, AxiosError.ERR_BAD_OPTION, null, null, null));
-    }
-    // 每次上传前清理异常导致的残留文件
-    deleteFile(cacheDir)
-
+async function upload(httpConfig, resolve, reject) {
+    const { httpRequest, fullPath, config } = httpConfig;
+    const requestData = config.data;
     // 构建upload请求参数
-    let list = getFileList(requestData, reject, cacheDir)
-
-    let options = {
-        url: buildURL(fullPath, config.params, config.paramsSerializer),
-        header: config.headers,
-        method: config.method.toUpperCase(),
-        files: list.files,
-        data: list.data,
+    let context = config.context;
+    let cacheDir = '';
+    if (context && context.cacheDir) {
+        cacheDir = context.cacheDir;
     }
+    let list = getFileList(requestData, reject, cacheDir);
+    let options = setOptions(config, options => {
+        options.multiFormDataList = list.files;
+        options.extraData = list.data;
+    });
     // 发送upload请求
     try {
-        request.uploadFile(context, options).then((data) => {
-            uploadTask = data
-            let responseHeader ;
+        let responseHeader = null;
+        // 用于订阅HTTP流式响应数据接收事件
+        let dataFul = [];
+        httpRequest.on("headersReceive", (header) => {
+            responseHeader = header;
+            const totalSize = Number(header['content-length']);
+            if (totalSize) {
+                judgeMaxContentLength(totalSize, config, reject, httpRequest, (valid) => {
+                    // 校验失败，移除监听
+                    if (!valid) {
+                        removeEvent(httpRequest);
+                    }
+                });
+            }
+        });
+        // 用于订阅HTTP流式响应数据接收进度事件
+        httpRequest.on('dataReceiveProgress', ({receiveSize,totalSize}) => {
             if (typeof config.onUploadProgress === 'function') {
-                uploadTask.on('progress', (loaded, total) => {
-                    config.onUploadProgress({
-                        loaded: loaded,
-                        total: total
-                    })
+                config.onUploadProgress({
+                    loaded: receiveSize,
+                    total: totalSize
                 })
             }
-            // headerReceive
-            uploadTask.on('headerReceive', (header) => {
-                responseHeader = header
-            });
-            // upload complete
-             uploadTask.on('complete', () => {
-                 if (responseHeader) {
-                     let response = {
-                         data: responseHeader.body || '',
-                         status: 200,
-                         statusText: "",
-                         headers: responseHeader.headers || '',
-                         config: config,
-                         request: request
-                     };
-                     settle(function _resolve(value) {
-                         resolve(value);
-                     }, function _reject(err) {
-                         reject(err);
-                     }, response);
-                     deleteFile(cacheDir, options)
-                 }
-             })
-            // upload fail
-            uploadTask.on('fail', (err) => {
-                let message = err && err[0] ? err[0].message : '';
-                let code = err && err[0] ? err[0].responseCode : '';
-                reject(new AxiosError(message, code, config, null, null));
-            })
-
-        }).catch(error => {
-            reject(new AxiosError(error, AxiosError.ERR_NETWORK, config, null, null));
-        })
-    }catch (err){
+        });
+        httpRequest.on('dataReceive', (arrayBuffer) => {
+            let data = buffer.from(arrayBuffer);
+            dataFul.push(data);
+        });
+        // 用于订阅HTTP流式响应数据接收完毕事件
+        httpRequest.on('dataEnd', () => {
+            removeEvent(httpRequest);
+            let fullBuffer = buffer.concat(dataFul);
+            let res = null;
+            if (responseHeader) {
+                if (responseHeader['content-type']==='gzip'||responseHeader['content-type']==='application/octet-stream') {
+                    res = fullBuffer.buffer;
+                } else{
+                    res = JSON.parse(fullBuffer.toString('utf8'));
+                }
+                let response = {
+                    data: responseHeader.body || res || 'upload success!',
+                    status: 200,
+                    statusText: "",
+                    headers: responseHeader || '',
+                    config: config,
+                    request: httpRequest
+                };
+                settle(function _resolve(value) {
+                    resolve(value);
+                }, function _reject(err) {
+                    reject(err);
+                }, response);
+            }
+        });
+        // 填写http请求的url地址，可以带参数也可以不带参数。URL地址需要开发者自定义。GET请求的参数可以在extraData中指定
+        httpRequest.requestInStream(buildURL(fullPath, config.params, config.paramsSerializer), options,
+            (err, data) => {
+                if (!err) {
+                } else {
+                    removeEvent(httpRequest);
+                    let {message,code} = err;
+                    reject(new AxiosError(message || '', code || 0, config, null, null));
+                }
+            }
+        )
+    } catch (err) {
         reject(new AxiosError(err, AxiosError.ERR_BAD_OPTION_VALUE, config, null, null));
     }
+}
+
+// 移除监听
+const removeEvent = (httpRequest) => {
+    httpRequest.off('headersReceive');
+    // 取消订阅HTTP流式响应数据接收事件
+    httpRequest.off('dataReceive');
+    // 取消订阅HTTP流式响应数据接收进度事件
+    httpRequest.off('dataReceiveProgress');
+    httpRequest.off('dataEnd');
+    // 当该请求使用完毕时，调用destroy方法主动销毁
+    httpRequest.destroy();
 }
 
 export default upload
