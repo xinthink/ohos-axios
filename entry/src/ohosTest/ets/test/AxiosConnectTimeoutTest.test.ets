@@ -227,6 +227,7 @@ export default function DiskLruCacheTest() {
         ['sign', 'tes']
       ])
       let startTime = new Date().getTime()
+      axios.defaults.baseURL = XTS_CONFIG.baseURL
       axios.post(config.postUrl, formData, {
         url: config.getUrl,
         headers: {

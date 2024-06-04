@@ -350,7 +350,6 @@ struct Index {
               .fontSize(16)
               .fontWeight(700)
               .fontColor('#000000')
-              .maxLines(7)
           }
           .width('100%')
           .padding({ top: 20, bottom: 20, right: 15, left: 10 })
