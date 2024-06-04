@@ -742,7 +742,7 @@ DevEco Studio: 4.1 Canary2(4.1.3.325), SDK: API11(4.1.0.36)
 ## Directory Structure
 ```javascript
 |---- axios
-|     |---- AppScrope  # Sample code
+|     |---- AppScope  # Sample code
 |     |---- entry  # Sample code
 |     |---- screenshots # Screenshots
 |     |---- axios  # Axios library folder

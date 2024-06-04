@@ -759,7 +759,7 @@ DevEco Studio: 4.1 Canary2(4.1.3.325), SDK: API11(4.1.0.36)
 ## 目录结构
 ```javascript
 |---- axios
-|     |---- AppScrope  # 示例代码文件夹
+|     |---- AppScope  # 示例代码文件夹
 |     |---- entry  # 示例代码文件夹
 |     |---- screenshots #截图
 |     |---- axios  # axios库文件夹
