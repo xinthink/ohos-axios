@@ -91,7 +91,7 @@ export default function DiskLruCacheTest() {
             done()
           }
         }).catch((err:AxiosError) => {
-          expect(err.code).assertEqual(2300023);
+          expect(err.message).assertEqual('maxContentLength size of 10 exceeded');
           done()
         })
       }

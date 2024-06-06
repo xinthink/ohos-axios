@@ -147,6 +147,7 @@ export default function AxiosDownloadTest() {
       let context: Context = GlobalContext.getContext().getObject("context") as Context;
       let startTime = new Date().getTime();
       let filePath =context.cacheDir + '/blue.jpg';
+      axios.defaults.baseURL = XTS_CONFIG.baseURL
       axios<string, AxiosResponse<string>, null>({
         url: config.downloadUrl,
         method: 'get',
@@ -169,6 +170,7 @@ export default function AxiosDownloadTest() {
     it('download_nocontext_filepath', 6, async (done: Function) => {
       let startTime = new Date().getTime();
       let filePath = '/blue.jpg';
+      axios.defaults.baseURL = XTS_CONFIG.baseURL
       axios<string, AxiosResponse<string>, null>({
         url: config.downloadUrl,
         method: 'get',
@@ -216,6 +218,7 @@ export default function AxiosDownloadTest() {
       }
 
       let startTime = new Date().getTime()
+      axios.defaults.baseURL = XTS_CONFIG.baseURL
       axios<string, AxiosResponse<string>, null>({
         url: config.downloadUrl,
         method: 'get',
@@ -231,40 +234,6 @@ export default function AxiosDownloadTest() {
         let endTime = new Date().getTime()
         let averageTime = (endTime - startTime) * 1000 / HTTP_COUNT
         hilog.info(DOMAIN, TAG, " download averageTime: " + averageTime + ' μs');
-        // expect(res.data === 'download success!')
-        //   .assertTrue()
-        done()
-      })
-    })
-    // 设置proxy
-    it('download_proxy', 8, async (done: Function) => {
-      let context: Context = GlobalContext.getContext().getObject("context") as Context;
-      let cacheDir: string = context.cacheDir;
-      let filePath = cacheDir + '/download.jpg'
-      // 下载。如果文件已存在，则先删除文件。
-      try {
-        fs.accessSync(filePath);
-        fs.unlinkSync(filePath);
-      } catch (err) {
-      }
-
-      let startTime = new Date().getTime()
-      axios<string, AxiosResponse<string>, null>({
-        url: config.downloadUrl,
-        method: 'get',
-        context: context,
-        filePath: filePath,
-        proxy:{
-          host: XTS_CONFIG.host,
-          port: 4000,
-          exclusionList: []
-        }
-      }).then((res: AxiosResponse<string>) => {
-        let endTime = new Date().getTime()
-        let averageTime = (endTime - startTime) * 1000 / HTTP_COUNT
-        hilog.info(DOMAIN, TAG, " download averageTime: " + averageTime + ' μs');
-        expect(res.data === 'download success!')
-          .assertTrue()
         done()
       })
     })

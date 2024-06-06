@@ -19,6 +19,7 @@ import buildURL from '../../../lib/helpers/buildURL.js';
 import settle from "../../../lib/core/settle";
 import AxiosError from '../../../lib/core/AxiosError';
 import buffer from '@ohos.buffer';
+import util from '@ohos.util';
 import { setOptions, judgeMaxContentLength } from './index';
 
 const part = '/data/storage/';
@@ -92,14 +93,14 @@ function getFileList(requestData, reject, cacheDir) {
     const fileItem = files[0];
     if (data && data.length) {
         let filename = data[0].value;
-        if(isValidFileName(filename)) {
+        if (isValidFileName(filename)) {
             let contentType = getType(filename);
             files[0].contentType = contentType;
             fileItem.contentType = contentType;
         }
     }
     const fileParamValid = fileItem && fileItem.name && fileItem.contentType && (fileItem.data || fileItem.filePath);
-    if (!(data && data.length) && !fileParamValid) {
+    if (fileItem && !fileParamValid) {
         return reject(new AxiosError('The file operation failed with error params', AxiosError.ERR_BAD_OPTION, null, null, null));
     }
     return {
@@ -189,13 +190,23 @@ async function upload(httpConfig, resolve, reject) {
             let fullBuffer = buffer.concat(dataFul);
             let res = null;
             if (responseHeader) {
-                if (responseHeader['content-type']==='gzip'||responseHeader['content-type']==='application/octet-stream') {
+                if (responseHeader['content-type'] === 'gzip' || responseHeader['content-type'] === 'application/octet-stream') {
                     res = fullBuffer.buffer;
-                } else{
-                    res = JSON.parse(fullBuffer.toString('utf8'));
+                } else {
+                    if (options.expectDataType === 0) { // string
+                        res = fullBuffer.toString('utf8');
+                    } else if (options.expectDataType === 1) { // arraybuffer
+                        res = fullBuffer.buffer;
+                    } else { // object
+                        let textDecoder = util.TextDecoder.create('utf-8', { ignoreBOM: true });
+                        let dest = new Uint8Array(fullBuffer.buffer);
+                        let resStr = textDecoder.decodeWithStream(dest);
+                        res = JSON.parse(resStr);
+                    }
                 }
+                const resultData = responseHeader.body ? responseHeader.body : res ? res : 'upload success!';
                 let response = {
-                    data: responseHeader.body || res || 'upload success!',
+                    data: resultData,
                     status: 200,
                     statusText: "",
                     headers: responseHeader || '',
