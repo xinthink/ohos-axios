@@ -96,13 +96,18 @@ function download(httpConfig, resolve, reject) {
         httpRequest.on('dataEnd', () => {
             removeEvent(httpRequest);
             fileStream.close()
-            settleResult('download success!', 200);
+
         });
         // 填写http请求的url地址，可以带参数也可以不带参数。URL地址需要开发者自定义。GET请求的参数可以在extraData中指定
         httpRequest.requestInStream(buildURL(fullPath, config.params, config.paramsSerializer), options,
             (err, data) => {
                 response.status = data;
                 if (!err) {
+                    let resultData = '';
+                    if (data === 200 || data === 304) {
+                        resultData = 'download success!';
+                    }
+                    settleResult(resultData, data);
                 } else {
                     removeEvent(httpRequest);
                     reject(new AxiosError(JSON.stringify(err), null, config, request, request));

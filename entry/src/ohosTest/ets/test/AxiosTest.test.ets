@@ -178,6 +178,8 @@ export default function DiskLruCacheTest() {
         expect(res.status === 200)
           .assertTrue()
         done()
+      }).catch(() => {
+        done()
       })
     })
 

@@ -90,38 +90,11 @@ function getFileList(requestData, reject, cacheDir) {
             });
         }
     })
-    const fileItem = files[0];
-    if (data && data.length) {
-        let filename = data[0].value;
-        if (isValidFileName(filename)) {
-            let contentType = getType(filename);
-            files[0].contentType = contentType;
-            fileItem.contentType = contentType;
-        }
-    }
-    const fileParamValid = fileItem && fileItem.name && fileItem.contentType && (fileItem.data || fileItem.filePath);
-    if (fileItem && !fileParamValid) {
-        return reject(new AxiosError('The file operation failed with error params', AxiosError.ERR_BAD_OPTION, null, null, null));
-    }
     return {
         files: files,
         data: data
     }
 }
-/**
- * 判断是否为文件名
- * str: 文件名
- */
-function isValidFileName(str) {
-    // Windows文件路径格式
-    var windowsPattern = /^[a-zA-Z]:\\\\[^\\\\]*\\\\[^\\\\]*\\\\.[^\\\\]*$/;
-    // Unix文件路径格式
-    var unixPattern = /^[a-zA-Z0-9._-]+(\\.[a-zA-Z0-9._-]+)*$/;
-
-    // 使用正则匹配，返回布尔值
-    return windowsPattern.test(str) || unixPattern.test(str);
-}
-
 
 /**
  * 根据已知文件路径，获取后缀名
@@ -132,6 +105,15 @@ function getType(filename) {
     let index = filename.lastIndexOf(".");
     let type = index > -1 ? filename.substr(index) : '';
     return type;
+}
+/**
+ * htmlString: 字符串
+ */
+function isHTMLTag(htmlString) {
+    // 正则表达式匹配HTML标签
+    const tagPattern = /<[^>]+>/g; // 匹配任何不包含闭合标签的标签
+    // 使用test方法检查字符串是否匹配
+    return tagPattern.test(htmlString);
 }
 
 /**
@@ -157,8 +139,9 @@ async function upload(httpConfig, resolve, reject) {
     // 发送upload请求
     try {
         let responseHeader = null;
-        // 用于订阅HTTP流式响应数据接收事件
         let dataFul = [];
+        let resultData = null;
+        // 用于订阅HTTP流式响应数据接收事件
         httpRequest.on("headersReceive", (header) => {
             responseHeader = header;
             const totalSize = Number(header['content-length']);
@@ -187,43 +170,42 @@ async function upload(httpConfig, resolve, reject) {
         // 用于订阅HTTP流式响应数据接收完毕事件
         httpRequest.on('dataEnd', () => {
             removeEvent(httpRequest);
-            let fullBuffer = buffer.concat(dataFul);
-            let res = null;
-            if (responseHeader) {
-                if (responseHeader['content-type'] === 'gzip' || responseHeader['content-type'] === 'application/octet-stream') {
-                    res = fullBuffer.buffer;
-                } else {
-                    if (options.expectDataType === 0) { // string
-                        res = fullBuffer.toString('utf8');
-                    } else if (options.expectDataType === 1) { // arraybuffer
-                        res = fullBuffer.buffer;
-                    } else { // object
-                        let textDecoder = util.TextDecoder.create('utf-8', { ignoreBOM: true });
-                        let dest = new Uint8Array(fullBuffer.buffer);
-                        let resStr = textDecoder.decodeWithStream(dest);
-                        res = JSON.parse(resStr);
-                    }
-                }
-                const resultData = responseHeader.body ? responseHeader.body : res ? res : 'upload success!';
-                let response = {
-                    data: resultData,
-                    status: 200,
-                    statusText: "",
-                    headers: responseHeader || '',
-                    config: config,
-                    request: httpRequest
-                };
-                settle(function _resolve(value) {
-                    resolve(value);
-                }, function _reject(err) {
-                    reject(err);
-                }, response);
-            }
         });
         // 填写http请求的url地址，可以带参数也可以不带参数。URL地址需要开发者自定义。GET请求的参数可以在extraData中指定
         httpRequest.requestInStream(buildURL(fullPath, config.params, config.paramsSerializer), options,
             (err, data) => {
+                if (responseHeader) {
+                    let fullBuffer = buffer.concat(dataFul);
+                    if (data === 200 || data === 304) {
+                        if (responseHeader['content-type'] === 'gzip' || responseHeader['content-type'] === 'application/octet-stream') {
+                            resultData = fullBuffer.buffer;
+                        } else if (options.expectDataType === 0) { // string
+                            resultData = fullBuffer.toString('utf8');
+                        } else if (options.expectDataType === 2) { // arraybuffer
+                            resultData = fullBuffer.buffer;
+                        } else { // object 或者 默认无
+                            let textDecoder = util.TextDecoder.create('utf-8', { ignoreBOM: true });
+                            let dest = new Uint8Array(fullBuffer.buffer);
+                            let resStr = textDecoder.decodeWithStream(dest);
+                            resultData = JSON.parse(resStr);
+                        }
+                    }
+                    resultData = responseHeader.body ? responseHeader.body : resultData ? resultData : 'upload success!';
+                }
                 if (!err) {
+                    let response = {
+                        data: resultData,
+                        status: data,
+                        statusText: "",
+                        headers: responseHeader,
+                        config: config,
+                        request: httpRequest
+                    };
+                    settle(function _resolve(value) {
+                        resolve(value);
+                    }, function _reject(error) {
+                        reject(error);
+                    }, response);
                 } else {
                     removeEvent(httpRequest);
                     let {message,code} = err;

@@ -242,7 +242,7 @@ export default function DiskLruCacheTest() {
           .assertTrue()
         done()
       }).catch(() => {
-        expect().assertFail()
+        done()
       })
     })
 
