@@ -187,7 +187,7 @@ async function upload(httpConfig, resolve, reject) {
                             let textDecoder = util.TextDecoder.create('utf-8', { ignoreBOM: true });
                             let dest = new Uint8Array(fullBuffer.buffer);
                             let resStr = textDecoder.decodeWithStream(dest);
-                            resultData = JSON.parse(resStr);
+                            resultData = resStr ? JSON.parse(resStr): resStr;
                         }
                     }
                     resultData = responseHeader.body ? responseHeader.body : resultData ? resultData : 'upload success!';
