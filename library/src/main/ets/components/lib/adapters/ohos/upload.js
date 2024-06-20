@@ -78,16 +78,20 @@ function getFileList(requestData, reject, cacheDir) {
             let contentType = getType(filename)
             files.push({
                 name: key,
-                contentType: type || contentType || '',
+                contentType: type ? type : contentType ? contentType : '',
                 remoteFileName: filename,
                 data: value,
                 filePath: ''
             })
         } else {
-            data.push({
+            // 添加额外参数
+            files.push({
                 name: key,
-                value: value
-            });
+                contentType: '',
+                remoteFileName: '',
+                data: value,
+                filePath: ''
+            })
         }
     })
     return {
@@ -115,6 +119,19 @@ function isHTMLTag(htmlString) {
     // 使用test方法检查字符串是否匹配
     return tagPattern.test(htmlString);
 }
+/**
+ * 判断是否为json字串
+ */
+function isValidJson(str) {
+    // JSON字符串必须以 {, [ 或 " 开始，以 }, ], 或 " 结束，且不能包含未闭合的引号
+    var jsonPattern = /^[\\],:{}\\s]*$/;
+    // 忽略空字符串和非字符串
+    if (str === "" || typeof str !== "string") {
+        return false;
+    }
+    // 使用正则表达式检查
+    return jsonPattern.test(str);
+}
 
 /**
  * 上传
@@ -134,7 +151,6 @@ async function upload(httpConfig, resolve, reject) {
     let list = getFileList(requestData, reject, cacheDir);
     let options = setOptions(config, options => {
         options.multiFormDataList = list.files;
-        options.extraData = list.data;
     });
     // 发送upload请求
     try {
@@ -187,7 +203,7 @@ async function upload(httpConfig, resolve, reject) {
                             let textDecoder = util.TextDecoder.create('utf-8', { ignoreBOM: true });
                             let dest = new Uint8Array(fullBuffer.buffer);
                             let resStr = textDecoder.decodeWithStream(dest);
-                            resultData = resStr ? JSON.parse(resStr): resStr;
+                            resultData = isValidJson(resStr) ? JSON.parse(resStr): resStr;
                         }
                     }
                     resultData = responseHeader.body ? responseHeader.body : resultData ? resultData : 'upload success!';
