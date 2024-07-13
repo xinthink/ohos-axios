@@ -1,4 +1,7 @@
 # Changelog
+## [v2.2.1] 2024.07
+- 发布正式版本
+
 ## [v2.2.1-rc.2] 2024.05
 - 用requestInstream重构上传功能，axios上传文件支持代理、证书验证功能
 - 用requestInstream重构下载功能，axios下载文件支持代理、证书验证功能
