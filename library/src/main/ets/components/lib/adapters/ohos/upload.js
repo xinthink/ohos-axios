@@ -171,10 +171,10 @@ async function upload(httpConfig, resolve, reject) {
             }
         });
         // 用于订阅HTTP流式响应数据接收进度事件
-        httpRequest.on('dataReceiveProgress', ({receiveSize,totalSize}) => {
+        httpRequest.on("dataSendProgress", ({sendSize,totalSize}) => {
             if (typeof config.onUploadProgress === 'function') {
                 config.onUploadProgress({
-                    loaded: receiveSize,
+                    loaded: sendSize,
                     total: totalSize
                 })
             }
@@ -240,7 +240,7 @@ const removeEvent = (httpRequest) => {
     // 取消订阅HTTP流式响应数据接收事件
     httpRequest.off('dataReceive');
     // 取消订阅HTTP流式响应数据接收进度事件
-    httpRequest.off('dataReceiveProgress');
+    httpRequest.off('dataSendProgress');
     httpRequest.off('dataEnd');
     // 当该请求使用完毕时，调用destroy方法主动销毁
     httpRequest.destroy();
