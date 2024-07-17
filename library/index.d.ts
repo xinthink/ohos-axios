@@ -410,7 +410,7 @@ export interface AxiosResponse<T = any, D = any> {
   headers: RawAxiosResponseHeaders | AxiosResponseHeaders;
   config: InternalAxiosRequestConfig<D>;
   request?: any;
-  performanceTiming: http.PerformanceTiming;
+  performanceTiming?: http.PerformanceTiming;
 }
 
 export class AxiosError<T = unknown, D = any> extends Error {

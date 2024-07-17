@@ -1,4 +1,7 @@
 # Changelog
+## [v2.2.2] 2024.07
+- AxiosResponse类型的performanceTiming参数修改为可选，兼容axiosForHttpclient组件
+
 ## [v2.2.1] 2024.07
 - 发布正式版本
 
