@@ -264,9 +264,9 @@ export default function AxiosUploadTest() {
       let context: Context = GlobalContext.getContext().getObject("context") as Context;
       let cacheDir: string = context.cacheDir;
       let filesDir: string = context.filesDir;
-      let path_ca = filesDir + "/ca.crt"; // 根证书路径
-      let path_client = filesDir + "/client.p12"; // 客户端证书路径
-      let path_key = filesDir + "/client.key"; // 客户端密码路径
+      let path_ca = filesDir + "/ca_upload.crt"; // 根证书路径
+      let path_client = filesDir + "/client_upload.p12"; // 客户端证书路径
+      let path_key = filesDir + "/client_upload.key"; // 客户端密码路径
       try {
         writeFile(cacheDir, 'upload_caPath_pem.txt', '设置证书测试')
       }catch (err){
@@ -274,19 +274,19 @@ export default function AxiosUploadTest() {
         expect().assertFail()
       }
       try {
-        writeFile(path_ca,"/ca.crt" , '这是ca证书')
+        writeFile(path_ca,"/ca_upload.crt" , '这是ca证书')
       }catch (err){
         hilog.info(DOMAIN, TAG, " file error: " +JSON.stringify(err) );
         expect().assertFail()
       }
       try {
-        writeFile(path_client, 'client.p12', '这是ca证书')
+        writeFile(path_client, 'client_upload.p12', '这是ca证书')
       }catch (err){
         hilog.info(DOMAIN, TAG, " file error: " +JSON.stringify(err) );
         expect().assertFail()
       }
       try {
-        writeFile(path_key, 'client.key', '这是ca证书')
+        writeFile(path_key, 'client_upload.key', '这是ca证书')
       }catch (err){
         hilog.info(DOMAIN, TAG, " file error: " +JSON.stringify(err) );
         expect().assertFail()
