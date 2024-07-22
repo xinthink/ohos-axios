@@ -188,23 +188,23 @@ export default function AxiosDownloadTest() {
       let context: Context = GlobalContext.getContext().getObject("context") as Context;
       let cacheDir: string = context.cacheDir;
       let filesDir: string = context.filesDir;
-      let path_ca = filesDir + "/ca.crt"; // 根证书路径
-      let path_client = filesDir + "/client.p12"; // 客户端证书路径
-      let path_key = filesDir + "/client.key"; // 客户端密码路径
+      let path_ca = filesDir + "/ca_download.crt"; // 根证书路径
+      let path_client = filesDir + "/client_download.p12"; // 客户端证书路径
+      let path_key = filesDir + "/client_download.key"; // 客户端密码路径
       try {
-        writeFile(path_ca,"/ca.crt" , '这是ca证书')
+        writeFile(path_ca,"/ca_download.crt" , '这是ca证书')
       }catch (err){
         hilog.info(DOMAIN, TAG, " file error: " +JSON.stringify(err) );
         expect().assertFail()
       }
       try {
-        writeFile(path_client, 'client.p12', '这是ca证书')
+        writeFile(path_client, 'client_download.p12', '这是ca证书')
       }catch (err){
         hilog.info(DOMAIN, TAG, " file error: " +JSON.stringify(err) );
         expect().assertFail()
       }
       try {
-        writeFile(path_key, 'client.key', '这是ca证书')
+        writeFile(path_key, 'client_download.key', '这是ca证书')
       }catch (err){
         hilog.info(DOMAIN, TAG, " file error: " +JSON.stringify(err) );
         expect().assertFail()

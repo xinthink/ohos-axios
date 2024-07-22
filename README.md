@@ -298,7 +298,7 @@ const instance = axios.create({
     caPath: '',
 
     // 客户端证书的clientCert字段，包括4个属性：
-    // 客户端证书（cert）、客户端证书类型（certType）、证书私钥（key）和密码短语（keyPasswd）。
+    // 客户端证书（cert）、客户端证书类型（certType）、证书私钥（key）和密码短语（keyPasswd）。certPath和keyPath为证书沙箱映射路径
     clientCert:{
         certPath: '',  // 客户端证书路径
         certType: '',  // 客户端证书类型，包括pem、der、p12三种
@@ -591,9 +591,9 @@ openssl s_client -connect host:port 2>&1 < /dev/null \
 #### 上传文件示例
 - 上传文件需要单独导入FormData模块
 - 当前版本只支持 Stage 模型
-- 上传类型支持uri和ArrayBuffer，uri支持“internal”协议类型和沙箱路径，仅支持"internal"协议类型，"internal://cache/"为必填字段，示例： internal://cache/path/to/file.txt;沙箱路径示例：cacheDir + '/hello.txt'
+- 上传类型支持uri和ArrayBuffer，uri支持“internal”协议类型和沙箱路径。"internal://cache/"为必填字段，示例： internal://cache/path/to/file.txt；沙箱路径示例：cacheDir + '/hello.txt'
 - 请求的表单数据值为string类型
-- 支持设置多部分表单数据的数据名称和数据类型类型
+- 支持设置多部分表单数据的数据名称和数据类型
 - 上传参数context:当uri为沙箱路径，无需传参context；若uri为“internal”协议类型，必须传参context
 
 ##### 当上传的内容为ArrayBuffer时，用法如下
@@ -664,6 +664,21 @@ axios.post<string, AxiosResponse<string>, FormData>('https://www.xxx.com/upload'
   console.error("error:" + JSON.stringify(err));
 })
 ```
+
+##### FormData介绍
+FormData对象是axios内部自定义的类型，用以将数据编译成键值对，以便用来发送数据。其主要用于发送表单数据，但亦可用于发送带键数据 (keyed data)。
+```
+import { FormData } from '@ohos/axios'
+
+let formData: FormData = new FormData();
+
+formData.append("username", "Groucho");
+formData.append("accountnum", "123456");
+formData.append("accountnum", "123456");
+formData.append("file", "internal://cache/xx/file.txt", { filename: "text.txt", type: "text/plain"}); 
+```
+上面的示例创建了一个 FormData 实例，包含"username"、"accountnum"字段。使用 append() 方法时，可以通过第三个可选参数设置多部分表单数据的数据名称和数据类型
+
 
 
 #### 下载文件示例
@@ -755,6 +770,7 @@ DevEco Studio: 4.1 Canary2(4.1.3.325), SDK: API11(4.1.0.36)
 ## FAQ
 - 服务器返回多个cookie，response.header中只能读取首个cookie。<br>
 由于该库底层依赖ohos.net.http模块，ohos.net.http也存在此问题，204.1.0.33 镜像版本已修复此问题。
+- 下载文件不会自动创建目录，若下载路径中的目录不存在，则下载失败。如filePath为getContext(this).cacheDir/download/test.txt，download目录不存在则下载失败。
 
 ## 目录结构
 ```javascript
@@ -762,7 +778,7 @@ DevEco Studio: 4.1 Canary2(4.1.3.325), SDK: API11(4.1.0.36)
 |     |---- AppScope  # 示例代码文件夹
 |     |---- entry  # 示例代码文件夹
 |     |---- screenshots #截图
-|     |---- axios  # axios库文件夹
+|     |---- library  # axios库文件夹
 |           |---- build  # axios模块打包后的文件
 |           |---- src  # 模块代码
 |                |---- ets/components   # 模块代码
