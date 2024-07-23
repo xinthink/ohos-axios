@@ -595,6 +595,7 @@ openssl s_client -connect host:port 2>&1 < /dev/null \
 - 请求的表单数据值为string类型
 - 支持设置多部分表单数据的数据名称和数据类型
 - 上传参数context:当uri为沙箱路径，无需传参context；若uri为“internal”协议类型，必须传参context
+- v2.2.1-rc.1及以下版本下载必须传context参数，v2.2.1-rc.1以上版本下载参数可去掉context参数
 
 ##### 当上传的内容为ArrayBuffer时，用法如下
 
@@ -683,20 +684,10 @@ formData.append("file", "internal://cache/xx/file.txt", { filename: "text.txt", 
 
 #### 下载文件示例
 设置下载路径filePath（默认在'internal://cache/'路径下）。<br/>
-> 关于filePath<br/>
-若有context参数的情况：
-filePath:'workspace/test.txt'：默认路径下创建workspace路径，并将文件存储在workspace路径下。<br/>
-filePath:'test.txt'：将文件存储在默认路径下。<br/>
-filePath:'workspace/'：默认路径下创建workspace路径，并将文件存储在workspace路径下。<br/>
-若无context参数的情况：
-filePath:getContext(this).cacheDir+'/workspace/test.txt'：默认路径下创建workspace路径，并将文件存储在workspace路径下。<br/>
-filePath:getContext(this).cacheDir+'test.txt'：将文件存储在默认路径下。<br/>
-filePath:getContext(this).cacheDir+'workspace/'：默认路径下创建workspace路径，并将文件存储在workspace路径下。<br/>
-
-
-- 当前版本只支持 Stage 模型
-  下载文件时，如果filePath已存在该文件则下载失败，下载之前需要先删除文件。
-- 下载参数去掉context
+- 当前版本只支持 Stage 模型，使用[AbilityContext](https://docs.openharmony.cn/pages/v4.1/zh-cn/application-dev/reference/apis-ability-kit/js-apis-inner-application-context.md) 类获取文件路径。
+- 下载文件时，如果filePath已存在该文件则下载失败，下载之前需要先删除文件
+- 不支持自动创建目录，若下载路径中的目录不存在，则下载失败
+- v2.2.1-rc.1及以下版本下载必须传context参数，v2.2.1-rc.1以上版本下载参数可去掉context参数
 
 ```javascript
 let filePath = getContext(this).cacheDir + '/blue.jpg'
@@ -763,9 +754,9 @@ axios.get<string, AxiosResponse<string>, null>('/user/12345')
 ## 约束与限制
 
 在下述版本验证通过：
-DevEco Studio: 4.1 Canary2(4.1.3.325), SDK: API11(4.1.0.36)
+DevEco Studio: NEXT Developer Beta1(5.0.3.122), SDK: API12(5.0.0.18)
 
-> 注意：除双向证书验证及证书锁定功能必须使用API11外，其余功能支持API9、API10
+> 注意：除双向证书验证及证书锁定功能必须使用API11外，其余功能支持API10
 
 ## FAQ
 - 服务器返回多个cookie，response.header中只能读取首个cookie。<br>
