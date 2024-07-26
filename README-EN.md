@@ -703,8 +703,8 @@ axios.get<string, AxiosResponse<string>, null>('/user/12345')
 ```
 
 #### Error Codes
-- When a network request error occurs, the **catch** method is called. [Check errror codes](https://docs.openharmony.cn/pages/v3.2/en/application-dev/reference/errorcodes/errorcode-net-http.md/).
-- Error constants
+- For detailed descriptions of the following network error codes, see[HTTP error codes](https://docs.openharmony.cn/pages/v5.0/zh-cn/application-dev/reference/apis-network-kit/errorcode-net-http.md)
+- HTTP Error relational mapping:2300000 + curl error code. More error codes, 可参考：[curl error codes](https://curl.se/libcurl/c/libcurl-errors.html)
 
 | Name| Type| Readable| Writable| Description|
 | -------- | -------- | -------- | -------- | -------- |
