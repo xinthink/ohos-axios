@@ -725,31 +725,41 @@ axios.get<string, AxiosResponse<string>, null>('/user/12345')
 ```
 
 #### 错误码
-- 网络请求异常时，catch方法接收到异常，异常错误码 [请点击查看](https://docs.openharmony.cn/pages/v3.2/zh-cn/application-dev/reference/errorcodes/errorcode-net-http.md/)
-- 错误常量
+- 以下错误码的详细介绍参见 [HTTP错误码](https://docs.openharmony.cn/pages/v5.0/zh-cn/application-dev/reference/apis-network-kit/errorcode-net-http.md)
+- HTTP 错误关系映射：2300000 + curl错误码。 更多错误码，可参考：[curl错误码](https://curl.se/libcurl/c/libcurl-errors.html)
 
-| 名称 | 参数类型 | 可读 | 可写 | 说明 |
-| -------- | -------- | -------- | -------- | -------- |
-| NETWORK_MOBILE | number | 是 | 否 | 使用蜂窝网络时允许下载的位标志。 |
-| NETWORK_WIFI | number | 是 | 否 | 使用WLAN时允许下载的位标志。 |
-| ERROR_CANNOT_RESUME<sup>7+</sup> | number | 是 | 否 | 某些临时错误导致的恢复下载失败。 |
-| ERROR_DEVICE_NOT_FOUND<sup>7+</sup> | number | 是 | 否 | 找不到SD卡等存储设备。 |
-| ERROR_FILE_ALREADY_EXISTS<sup>7+</sup> | number | 是 | 否 | 要下载的文件已存在，下载会话不能覆盖现有文件。 |
-| ERROR_FILE_ERROR<sup>7+</sup> | number | 是 | 否 | 文件操作失败。 |
-| ERROR_HTTP_DATA_ERROR<sup>7+</sup> | number | 是 | 否 | HTTP传输失败。 |
-| ERROR_INSUFFICIENT_SPACE<sup>7+</sup> | number | 是 | 否 | 存储空间不足。 |
-| ERROR_TOO_MANY_REDIRECTS<sup>7+</sup> | number | 是 | 否 | 网络重定向过多导致的错误。 |
-| ERROR_UNHANDLED_HTTP_CODE<sup>7+</sup> | number | 是 | 否 | 无法识别的HTTP代码。 |
-| ERROR_UNKNOWN<sup>7+</sup> | number | 是 | 否 | 未知错误。 |
-| PAUSED_QUEUED_FOR_WIFI<sup>7+</sup> | number | 是 | 否 | 下载被暂停并等待WLAN连接，因为文件大小超过了使用蜂窝网络的会话允许的最大值。 |
-| PAUSED_UNKNOWN<sup>7+</sup> | number | 是 | 否 | 未知原因导致暂停下载。 |
-| PAUSED_WAITING_FOR_NETWORK<sup>7+</sup> | number | 是 | 否 | 由于网络问题（例如网络断开）而暂停下载。 |
-| PAUSED_WAITING_TO_RETRY<sup>7+</sup> | number | 是 | 否 | 发生网络错误，将重试下载会话。 |
-| SESSION_FAILED<sup>7+</sup> | number | 是 | 否 | 下载会话已失败，将不会重试。 |
-| SESSION_PAUSED<sup>7+</sup> | number | 是 | 否 | 下载会话已暂停。 |
-| SESSION_PENDING<sup>7+</sup> | number | 是 | 否 | 正在调度下载会话。 |
-| SESSION_RUNNING<sup>7+</sup> | number | 是 | 否 | 下载会话正在进行中。 |
-| SESSION_SUCCESSFUL<sup>7+</sup> | number | 是 | 否 | 下载会话已完成。 |
+| 错误码          | 错误信息                                                            | 错误描述                  | 可能原因                                             | 处理步骤                             |
+|--------------|-----------------------------------------------------------------|-----------------------|--------------------------------------------------|----------------------------------|
+| 2300001      | Unsupported protocol.                                           | 协议版本服务器不支持。           | 传入的协议版本，服务器不支持。                                  | 请检查传入的协议版本是否合理，排查服务器实现。          |
+| 2300003      | Invalid URL format or missing URL.                              | URL格式错误。              | 可能传入的url格式不正确。                                   | 检查传入的url格式是否正确。                  |
+| 2300005      | Failed to resolve the proxy name.                               | 代理服务器的域名无法解析。         | 服务器的URL不正确。                                      | 排查代理服务器的URL是否正确。                 |
+| 2300006      | Failed to resolve the host name.                                | 服务器的域名无法解析。           | 1.传入的服务器的URL不正确。 2.网络不通畅。                        | 1.请检查输入的服务器的URL是否合理。 2.请检查网络连接情况 |
+| 2300007      | Failed to connect to the server.                                | 服务器无法连接。              | 可能传入的url格式不正确。                                   | 检查传入的url格式是否正确。                  |
+| 2300008      | Invalid server response.                                        | 服务器返回非法数据。            | 服务器出错，返回了非HTTP格式的数据。                             | 排查服务器实现。                         |
+| 2300009      | Access to the remote resource denied.                           | 拒绝对远程资源的访问。           | 指定的内容被服务器拒绝访问。                                   | 排查请求内容。                          |
+| 2300016      | Error in the HTTP2 framing layer.                               | HTTP2层级的错误。           | 服务器不支持HTTP2。                                     | 抓包分析、排查服务器是否支持HTTP2。             |
+| 2300018      | Transferred a partial file.                                     | 服务器返回的数据不完整。          | 可能与服务器实现有关。                                      | 排查服务器实现。                         |
+| 2300023      | Failed to write the received data to the disk or application.   | 向磁盘/应用程序写入接收数据失败。     | 应用没有写文件权限或待下载的文件超过5M。                            | 排查应用权限及待下载的文件大小。                 |
+| 2300025      | Upload failed.                                                  | 上传失败。                 | 文件过大或者网络问题。对于FTP，服务器通常会拒绝STOR命令。错误缓冲区通常包含服务器的解释。 | 排查文件大小及网络状况。                     |
+| 2300026      | Failed to open or read local data from the file or application. | 从文件/应用程序中打开/读取本地数据失败。 | 应用没有读文件权限。                                       | 排查应用权限。                          |
+| 2300027      | Out of memory.                                                  | 内存不足。                 | 内存不足。                                            | 排查系统内存。                          |
+| 2300028      | Operation timeout.                                              | 操作超时。                 | TCP连接超时或读写超时。                                    | 排查网络问题。                          |
+| 2300047      | The number of redirections reaches the maximum allowed.         | 重定向次数达到最大值。           | 重定向次数过多。                                         | 排查服务器实现。                         |
+| 2300052      | The server returned nothing (no header or data).                | 服务器没有返回内容。            | 可能与服务器实现有关。                                      | 排查服务器实现。                         |
+| 2300055      | Failed to send data to the peer.                                | 无法往对端发送数据，发送网络数据失败。   | 网络问题。                                            | 排查网络。                            |
+| 2300056      | Failed to receive data from the peer.                           | 无法往从对端收到数据，接收网络数据失败。  | 网络问题。                                            | 排查网络问题。                          |
+| 2300058      | Local SSL certificate error.                                    | 本地SSL证书错误。            | SSL证书格式有错误。                                      | 检查SSL证书格式。                       |
+| 2300059      | The specified SSL cipher cannot be used.                        | 无法使用指定的密码。            | client和sever协商的加密算法系统不支持。                        | 抓包分析协商的算法。                       |
+| 2300060      | Invalid SSL peer certificate or SSH remote key.                 | 远程服务器SSL证书或SSH秘钥不正确。  | 无法校验服务器身份，有可能是证书过期了。                             | 检查证书有效性。                         |
+| 2300061      | Invalid HTTP encoding format.                                   | 无法识别或错误的HTTP编码格式。     | HTTP编码格式不正确。                                     | 排查服务器实现，目前仅支持gzip编码。             |
+| 2300063      | Maximum file size exceeded.                                     | 超出最大文件大小。             | 下载的文件过大。                                         | 排查服务器实现。                         |
+| 2300070      | Remote disk full.                                               | 服务器磁盘空间不足。            | 服务器磁盘已满。                                         | 检查服务器磁盘空间。                       |
+| 2300073      | Remote file already exists.                                     | 服务器返回文件已存在。           | 上传文件的时候，服务器返回文件已经存在。                             | 排查服务器。                           |
+| 2300077      | The SSL CA certificate does not exist or is unaccessible.       | SSL CA证书不存在或没有访问权限。   | 证书不存在或者没有访问权限。                                   | 检查证书是否存在或者有没有访问权限。               |
+| 2300078      | Remote file not found.                                          | URL请求的文件不存在。          | URL请求的文件不存在。                                     | 检查URL请求的文件是否存在。                  |
+| 2300094      | Authentication error.                                           | 身份校验失败。               | 传入的校验身份的字段与服务器不匹配。                               | 排查传入的校验身份的字段是否与服务器匹配。            |
+| 2300998      | It is not allowed to access this domain.                        | 不允许访问此域名。             | 元服务应用未正确配置服务器域名。                                 | 可参考配置服务器域名文档完成服务器域名相关配置。         |
+| 2300999      | Unknown error.                                                  | 未知错误。                 | 未知错误。                                            | 未知错误。                            |
 
 ## 约束与限制
 
