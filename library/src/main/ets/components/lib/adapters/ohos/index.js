@@ -30,7 +30,7 @@ const part = '/data/storage/';
 export default isXHRAdapterSupported && function (config) {
     return new Promise(function (resolve, reject) {
         const httpConfig = setHttpConfig(config, reject);
-        if (config.data && config.data instanceof FormData && config.method.toUpperCase() === 'POST') {
+        if (config.data && config.data instanceof FormData && (config.method.toUpperCase() === 'POST' || config.method.toUpperCase() === 'PUT')) {
             // 上传
             upload(httpConfig, resolve, reject);
         } else if (config.filePath) {

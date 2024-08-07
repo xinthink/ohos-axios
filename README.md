@@ -595,7 +595,7 @@ openssl s_client -connect host:port 2>&1 < /dev/null \
 - 请求的表单数据值为string类型
 - 支持设置多部分表单数据的数据名称和数据类型
 - 上传参数context:当uri为沙箱路径，无需传参context；若uri为“internal”协议类型，必须传参context
-- v2.2.1-rc.1及以下版本下载必须传context参数，v2.2.1-rc.1以上版本下载参数可去掉context参数
+- v2.2.1-rc.1及以下版本上传必须传context参数，v2.2.1-rc.1以上版本上传参数可去掉context参数
 
 ##### 当上传的内容为ArrayBuffer时，用法如下
 
