@@ -1,6 +1,7 @@
 # Changelog
 ## [v2.2.2-rc.0] 2024.08
 - axios上传文件支持put请求
+- 删除多余文件，解决开启字节码har能力，构建失败问题
 
 ## [v2.2.2] 2024.07
 - AxiosResponse类型的performanceTiming参数修改为可选，兼容axiosForHttpclient组件
