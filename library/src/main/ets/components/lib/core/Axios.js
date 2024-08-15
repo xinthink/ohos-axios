@@ -47,34 +47,6 @@ class Axios {
 
     config = mergeConfig(this.defaults, config);
 
-    if (config && config.sslCertificateManager) {
-      console.warn('[tpc].[axios]sslCertificateManager Takes effect only in axios for httpclient');
-    }
-    if (config && config.client) {
-      console.warn('[tpc].[axios]sslCertificateManager Takes effect only in axios for httpclient');
-    }
-    if (config && config.dns) {
-      console.warn('[tpc].[axios]dns Takes effect only in axios for httpclient');
-    }
-    if (config && config.eventListener) {
-      console.warn('[tpc].[axios]eventListener Takes effect only in axios for httpclient');
-    }
-    if (config && config.async) {
-      console.warn('[tpc].[axios]async Takes effect only in axios for httpclient');
-    }
-    if (config && config.cache) {
-      console.warn('[tpc].[axios]cache Takes effect only in axios for httpclient');
-    }
-    if (config && config.cacheControl) {
-      console.warn('[tpc].[axios]cacheControl Takes effect only in axios for httpclient');
-    }
-    if (config && config.addHeaderKey) {
-      console.warn('[tpc].[axios]addHeaderKey Takes effect only in axios for httpclient');
-    }
-    if (config && config.addHeaderValue) {
-      console.warn('[tpc].[axios]addHeaderValue Takes effect only in axios for httpclient');
-    }
-  
     const {transitional, paramsSerializer, headers} = config;
 
     if (transitional !== undefined) {
