@@ -30,7 +30,6 @@ const writeFile = (path:string, name:string, content:string | ArrayBuffer):void 
     if (!fs.accessSync(path)) {
         fs.mkdirSync(path);
     }
-    hilog.info(DOMAIN, TAG, `write file path = ${path}`);
     let file = fs.openSync(`${path}/${name}`, fs.OpenMode.CREATE | fs.OpenMode.READ_WRITE);
     fs.writeSync(file.fd, content);
     fs.fsyncSync(file.fd);

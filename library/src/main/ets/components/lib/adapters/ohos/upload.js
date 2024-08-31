@@ -21,6 +21,7 @@ import AxiosError from '../../../lib/core/AxiosError';
 import buffer from '@ohos.buffer';
 import util from '@ohos.util';
 import { setOptions, judgeMaxContentLength } from './index';
+import { LogUtil } from '../../LogUtil'
 
 const part = '/data/storage/';
 
@@ -188,7 +189,9 @@ async function upload(httpConfig, resolve, reject) {
             removeEvent(httpRequest);
         });
         // 填写http请求的url地址，可以带参数也可以不带参数。URL地址需要开发者自定义。GET请求的参数可以在extraData中指定
-        httpRequest.requestInStream(buildURL(fullPath, config.params, config.paramsSerializer), options,
+        let url = buildURL(fullPath, config.params, config.paramsSerializer);
+        LogUtil.debug(`upload url:${fullPath}, options: ${JSON.stringify(options)}`);
+        httpRequest.requestInStream(url, options,
             (err, data) => {
                 if (responseHeader) {
                     let fullBuffer = buffer.concat(dataFul);

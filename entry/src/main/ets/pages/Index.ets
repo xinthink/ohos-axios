@@ -645,7 +645,6 @@ struct Index {
       headers: { 'Content-Type': 'multipart/form-data' },
       context: getContext(this),
       onUploadProgress: (progressEvent: AxiosProgressEvent): void => {
-        console.info(TAG, JSON.stringify(progressEvent))
         this.uploadProgress = progressEvent && progressEvent.loaded && progressEvent.total ? Math.ceil(progressEvent.loaded / progressEvent.total * 100) : 0;
       },
       connectTimeout: this.connectTimeout,
