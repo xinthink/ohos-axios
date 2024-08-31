@@ -20,6 +20,7 @@ import AxiosError from '../../../lib/core/AxiosError';
 import request from '@ohos.request';
 import fs from '@ohos.file.fs';
 import { setOptions, judgeMaxContentLength } from './index';
+import { LogUtil } from '../../LogUtil'
 
 function download(httpConfig, resolve, reject) {
     const { httpRequest,fullPath,config } = httpConfig;
@@ -99,7 +100,9 @@ function download(httpConfig, resolve, reject) {
 
         });
         // 填写http请求的url地址，可以带参数也可以不带参数。URL地址需要开发者自定义。GET请求的参数可以在extraData中指定
-        httpRequest.requestInStream(buildURL(fullPath, config.params, config.paramsSerializer), options,
+        let url = buildURL(fullPath, config.params, config.paramsSerializer)
+        LogUtil.debug(`download url:${url}, options: ${JSON.stringify(options)}`);
+        httpRequest.requestInStream(url, options,
             (err, data) => {
                 response.status = data;
                 if (!err) {
