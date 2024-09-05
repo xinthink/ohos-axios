@@ -195,19 +195,17 @@ async function upload(httpConfig, resolve, reject) {
             (err, data) => {
                 if (responseHeader) {
                     let fullBuffer = buffer.concat(dataFul);
-                    if (data === 200 || data === 304) {
-                        if (responseHeader['content-type'] === 'gzip' || responseHeader['content-type'] === 'application/octet-stream') {
-                            resultData = fullBuffer.buffer;
-                        } else if (options.expectDataType === 0) { // string
-                            resultData = fullBuffer.toString('utf8');
-                        } else if (options.expectDataType === 2) { // arraybuffer
-                            resultData = fullBuffer.buffer;
-                        } else { // object 或者 默认无
-                            let textDecoder = util.TextDecoder.create('utf-8', { ignoreBOM: true });
-                            let dest = new Uint8Array(fullBuffer.buffer);
-                            let resStr = textDecoder.decodeWithStream(dest);
-                            resultData = isValidJson(resStr) ? JSON.parse(resStr): resStr;
-                        }
+                    if (responseHeader['content-type'] === 'gzip' || responseHeader['content-type'] === 'application/octet-stream') {
+                        resultData = fullBuffer.buffer;
+                    } else if (options.expectDataType === 0) { // string
+                        resultData = fullBuffer.toString('utf8');
+                    } else if (options.expectDataType === 2) { // arraybuffer
+                        resultData = fullBuffer.buffer;
+                    } else { // object 或者 默认无
+                        let textDecoder = util.TextDecoder.create('utf-8', { ignoreBOM: true });
+                        let dest = new Uint8Array(fullBuffer.buffer);
+                        let resStr = textDecoder.decodeWithStream(dest);
+                        resultData = isValidJson(resStr) ? JSON.parse(resStr): resStr;
                     }
                     resultData = responseHeader.body ? responseHeader.body : resultData ? resultData : 'upload success!';
                 }
