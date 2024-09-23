@@ -10,7 +10,51 @@
     },
     {
       "name": "EntryAbility_label",
-      "value": "label"
+      "value": "axios"
+    },
+    {
+      "name": "Index_interceptors",
+      "value": "拦截器"
+    },
+    {
+      "name": "Index_defaults",
+      "value": "默认设置"
+    },
+    {
+      "name": "Index_download",
+      "value": "下载"
+    },
+    {
+      "name": "Index_upload",
+      "value": "上传"
+    },
+    {
+      "name": "Index_authenticate_no_password",
+      "value": "双向校验(无密码)"
+    },
+    {
+      "name": "Index_authenticate",
+      "value": "双向校验(有密码)"
+    },
+    {
+      "name": "Index_response_type",
+      "value": "设置响应类型"
+    },
+    {
+      "name": "Index_proxy",
+      "value": "设置代理"
+    },
+    {
+      "name": "Index_upload_progress",
+      "value": "上传进度"
+    },
+    {
+      "name": "Index_download_progress",
+      "value": "下载进度"
+    },
+    {
+      "name": "Index_clear",
+      "value": "清空输入框内容"
     }
   ]
 }

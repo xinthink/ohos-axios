@@ -118,56 +118,56 @@ struct Index {
             this.delete()
           })
 
-          Button('拦截器').width(100).margin({
+          Button($r("app.string.Index_interceptors")).width(100).margin({
             bottom: 10,
             right: 10
           }).onClick((e) => {
             this.interceptors()
           })
 
-          Button('默认设置').width(100).margin({
+          Button($r("app.string.Index_defaults")).width(100).margin({
             bottom: 10,
             right: 10
           }).onClick((e) => {
             this.defaultSetting()
           })
 
-          Button('下载').width(100).margin({
+          Button($r("app.string.Index_download")).width(100).margin({
             bottom: 10,
             right: 10
           }).onClick((e) => {
             this.download()
           })
 
-          Button('上传').width(100).margin({
+          Button($r("app.string.Index_upload")).width(100).margin({
             bottom: 10,
             right: 10
           }).onClick((e) => {
             this.upload()
           })
 
-          Button('双向校验(无密码)').width(100).margin({
+          Button($r("app.string.Index_authenticate_no_password")).width(100).margin({
             bottom: 10,
             right: 10
           }).onClick((e) => {
             this.settingClientCert()
           })
 
-          Button('双向校验(有密码)').width(100).margin({
+          Button($r("app.string.Index_authenticate")).width(100).margin({
             bottom: 10,
             right: 10
           }).onClick((e) => {
             this.settingClientCert_psw()
           })
 
-          Button('设置响应类型').width(100).margin({
+          Button($r("app.string.Index_response_type")).width(100).margin({
             bottom: 10,
             right: 10
           }).onClick((e) => {
             this.settingResponseType()
           })
 
-          Button('设置代理').width(100).margin({
+          Button($r("app.string.Index_proxy")).width(100).margin({
             bottom: 10,
             right: 10
           }).onClick((e) => {
@@ -278,7 +278,7 @@ struct Index {
 
         //请求地址
         Column() {
-          Text('请求地址')
+          Text("Request URL")
             .fontSize(18)
             .fontWeight(FontWeight.Bold)
             .margin({ bottom: 10 })
@@ -297,7 +297,7 @@ struct Index {
 
         //请求结果
         Column() {
-          Text('请求结果')
+          Text("Request Result")
             .fontSize(18)
             .fontWeight(FontWeight.Bold)
             .margin({ bottom: 10 })
@@ -305,14 +305,14 @@ struct Index {
 
           //进度条
           if (this.showUrl === this.uploadUrl) {
-            Text('上传进度')
+            Text($r("app.string.Index_upload_progress"))
             Progress({ value: this.uploadProgress, type: ProgressType.Linear })
               .color('#009BE8').width('100%')
               .margin({ top: 8, right: 10 })
               .style({ strokeWidth: 10 })
           }
           if (this.showUrl === this.downloadUrl) {
-            Text('下载进度')
+            Text($r("app.string.Index_download_progress"))
             Progress({ value: this.downloadProgress, type: ProgressType.Linear })
               .color('#009BE8').width('100%')
               .margin({ top: 8, right: 10 })
@@ -320,17 +320,17 @@ struct Index {
           }
           // 展示请求内容
           Flex({ direction: FlexDirection.Column, alignItems: ItemAlign.Start, }) {
-            Text("请求开始时间: " + this.startTime)
+            Text("Request start time: " + this.startTime)
               .width('100%')
               .fontSize(16)
               .fontWeight(700)
               .fontColor('#000000')
-            Text("请求结束时间: " + this.endTime)
+            Text("Request end time: " + this.endTime)
               .width('100%')
               .fontSize(16)
               .fontWeight(700)
               .fontColor('#000000')
-            Text("请求响应时间: " + (this.endTime - this.startTime))
+            Text("Request response time:  " + (this.endTime - this.startTime))
               .width('100%')
               .fontSize(16)
               .fontWeight(700)
@@ -361,7 +361,7 @@ struct Index {
         .margin({ top: 10, bottom: 20 })
         .alignItems(HorizontalAlign.Start)
 
-        Button('清空输入框内容').width(120).onClick((e) => {
+        Button($r("app.string.Index_clear")).width(120).onClick((e) => {
           this.clear()
         })
       }
@@ -627,13 +627,13 @@ struct Index {
     this.startTime = new Date().getTime();
 
     let context: Context = getContext(this);
-    let ca: Uint8Array = context.resourceManager.getRawFileContentSync("oneWayAuth/ca.pem");
+    let ca: Uint8Array = context.resourceManager.getRawFileContentSync("hello.txt");
     let cacheDir: string = context.cacheDir;
     let buffer: ArrayBuffer = new ArrayBuffer(1024);
     try {
-      writeFile(cacheDir, 'ca.pem', ca.buffer);
+      writeFile(cacheDir, 'hello.txt', ca.buffer);
       // 读取
-      buffer = readFile(cacheDir + '/ca.pem');
+      buffer = readFile(cacheDir + '/hello.txt');
     } catch (err) {
       console.error(TAG, JSON.stringify(err))
     }

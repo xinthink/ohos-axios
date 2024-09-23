@@ -1,61 +1,64 @@
-# axios
+# Axios
 
-## 简介
+## Introduction
 
-[Axios](https://github.com/axios/axios) ，是一个基于 promise 的网络请求库，可以运行 node.js 和浏览器中。本库基于[Axios](https://github.com/axios/axios) 原库v1.3.4版本进行适配，使其可以运行在 OpenHarmony，并沿用其现有用法和特性。
+Axios is a promise-based network request library that runs in Node.js and browsers. By adapting [Axios](https://github.com/axios/axios) v1.3.4, this library works with OpenHarmony while retaining the following features inherent in Axios:
 
-- http 请求
+- HTTP requests
 - Promise API
-- request 和 response 拦截器
-- 转换 request 和 response 的 data 数据
-- 自动转换 JSON data 数据
+- Request and response interceptors
+- Transformation of request and response data
+- Automatic conversion of JSON data
 
-![](./screenshots/axios.gif)
+![](./screenshots/axios_en.gif)
 
-## 下载安装
+## How to Install
 
 ```javascript
 ohpm install @ohos/axios
 ```
 
-OpenHarmony ohpm 环境配置等更多内容，请参考[如何安装 OpenHarmony ohpm 包](https://gitee.com/openharmony-tpc/docs/blob/master/OpenHarmony_har_usage.md)
+For details about the OpenHarmony ohpm environment configuration, see [Installing the OpenHarmony HAR](https://gitee.com/openharmony-tpc/docs/blob/master/OpenHarmony_har_usage.md).
 
-## 需要权限
+## Required Permissions
 ```
 ohos.permission.INTERNET
 ```
 
-## 接口和属性列表
-接口列表
+## Available APIs and Attributes
 
-| **接口**                            | 参数                                     | 功能         |
+### APIs
+
+| API                           | Parameter                                    | Description        |
 |-----------------------------------|----------------------------------------|------------|
-| axios(config)                     | [config](#请求配置)：请求配置                   | 发送请求       |
-| axios.create(config)              | [config](#请求配置)：请求配置                   | 创建实例       |
-| axios.request(config)             | [config](#请求配置)：请求配置                   | 发送请求       |
-| axios.get(url[, config])          | url：请求地址<br/>[config](#请求配置)：请求配置      | 发送get请求    |
-| axios.delete(url[, config])       | url：请求地址<br/>[config](#请求配置)：请求配置      | 发送delete请求 |
-| axios.post(url[, data[, config]]) | url：请求地址<br/>data：发送请求体数据<br/>[config](#请求配置)：请求配置 | 发送post请求   |
-| axios.put(url[, data[, config]])  | url：请求地址<br/>data：发送请求体数据<br/>[config](#请求配置)：请求配置      | 发送put请求    |
+| axios(config)                     | [config](#requesting-configuration): configuration                  | Sends a request.      |
+| axios.create(config)              | [config](#requesting-configuration): configuration                  | Creates an instance.      |
+| axios.request(config)             | [config](#requesting-configuration): configuration                  | Sends a request.      |
+| axios.get(url[, config])          | **url**: URL<br>[config](#requesting-configuration): configuration     | Sends a GET request.   |
+| axios.delete(url[, config])       | **url**: URL<br>[config](#requesting-configuration): configuration     | Sends a DELETE request.|
+| axios.post(url[, data[, config]]) | **url**: URL<br>**data**: request body data<br>[config](#requesting-configuration): configuration| Sends a POST request.  |
+| axios.put(url[, data[, config]])  | **url**: URL<br>**data**: request body data<br>[config](#requesting-configuration): configuration     | Sends a PUT request.   |
 
-属性列表
+### Attributes
 
-| **属性**                           | 描述                                                                        |
+| Attribute                          | Description                                                                       |
 |----------------------------------|---------------------------------------------------------------------------|
-| axios.defaults['xxx']            | 默认设置 。值为请求配置 [config](#请求配置) 中的配置项 <br/>例如 axios.defaults.headers 获取头部信息 |
-| axios.interceptors              | 拦截器。参考 [拦截器](#拦截器)  的使用                                                  |
+| axios.defaults['xxx']            | Default settings. The value is the configuration item specified in [config](#requesting-configuration).<br>For example, **axios.defaults.headers** obtains header information.|
+| axios.interceptors              | Interceptors. For details, see [Interceptors](#interceptors).                                                 |
 
-## 使用示例
+## Example
 
-使用前在demo中entry-->src-->main-->ets-->common-->Common.ets文件中改为正确的服务器地址，在entry-->src-->main-->resources-->rawfile目录下添加正确的证书，才可正常的使用demo。
+Before using the demo, change the server address in the **entry** > **src** > **main** > **ets** > **common** > **Common.ets** file to the actual address.
 
-发起一个 GET 请求
+Initiate a GET request.
 
-axios支持泛型参数，由于ArkTS不再支持any类型，需指定参数的具体类型。
-如：axios.get<T = any, R = AxiosResponse<T>, D = any>(url)
-- T: 是响应数据类型。当发送一个 POST 请求时，客户端可能会收到一个 JSON 对象。T 就是这个 JSON 对象的类型。默认情况下，T 是 any，这意味着可以接收任何类型的数据。
-- R: 是响应体的类型。当服务器返回一个响应时，响应体通常是一个 JSON 对象。R 就是这个 JSON 对象的类型。默认情况下，R 是 AxiosResponse<T>，这意味着响应体是一个 AxiosResponse 对象，它的 data 属性是 T 类型的
-- D: 是请求参数的类型。当发送一个 GET 请求时，可能会在 URL 中添加一些查询参数。D 就是这些查询参数的类型。参数为空情况下，D 是 null类型。
+Axios supports generic parameters. Because ArkTS does not support the **any** type, you must specify the parameter type.
+
+Examples: **axios.get<T = any**, **R = AxiosResponse<T>**, **D = any>(url)**.
+
+- **T**: response data type. When you send a POST request, you may receive a JSON object. **T** indicates the type of the JSON object. By default, **T** is **any**, which means you can receive any type of data.
+- **R**: response body type. When the server returns a response, the response body is usually a JSON object. **R** indicates the type of the JSON object. By default, **R** is **AxiosResponse<T>**, which means that the response body is an **AxiosResponse** object whose **data** attribute is of the T type.
+- **D**: request parameter type. When you send a GET request, you may want to add some query parameters to the URL. **D** indicates the type of these query parameters. If the parameter is empty, **D** is of the null type.
 ```javascript
 import axios from '@ohos/axios'
 interface userInfo{
@@ -64,22 +67,22 @@ interface userInfo{
   phone: number
 }
 
-// 向给定ID的用户发起请求
+// Initiate a request to the user with the specified ID.
 axios.get<userInfo, AxiosResponse<userInfo>, null>('/user?ID=12345')
 .then((response: AxiosResponse<userInfo>)=> {
-  // 处理成功情况
+  // Processing successful
   console.info("id" + response.data.id)
   console.info(JSON.stringify(response));
 })
 .catch((error: AxiosError)=> {
-  // 处理错误情况
+  // Processing error
   console.info(JSON.stringify(error));
 })
 .then(()=> {
-  // 总是会执行
+  // Always executed
 });
 
-// 上述请求也可以按以下方式完成（可选）
+// The preceding request can also be completed as follows (optional):
 axios.get<userInfo, AxiosResponse<userInfo>, null>('/user', {
   params: {
     ID: 12345
@@ -93,10 +96,10 @@ axios.get<userInfo, AxiosResponse<userInfo>, null>('/user', {
   console.info(JSON.stringify(error));
 })
 .then(() => {
-  // 总是会执行
+  // Always executed
 });
 
-// 支持async/await用法
+// The async/await usage is supported.
 async function getUser() {
   try {
         const response:AxiosResponse = await axios.get<string, AxiosResponse<string>, null>(this.getUrl);
@@ -107,7 +110,7 @@ async function getUser() {
 }
 ```
 
-发送一个 POST 请求
+Send a POST request.
 ```javascript
 interface user {
   firstName: string,
@@ -125,7 +128,7 @@ interface user {
 });
 ```
 
-发起多个并发请求
+Initiate multiple concurrent requests.
 
 ```javascript
  const getUserAccount = ():Promise<AxiosResponse> => {
@@ -143,15 +146,15 @@ interface user {
       });
 ```
 
-## 使用说明
+## How to Use
 
 ### axios API
 
-#### 通过向 axios 传递相关配置来创建请求
+#### Create a request by passing related configurations to Axios.
 
 ##### axios(config)
 ```javascript
-// 发送一个get请求
+// Send a GET request.
 axios<string, AxiosResponse<string>, null>({
   method: "get",
   url: 'https://www.xxx.com/info'
@@ -164,7 +167,7 @@ axios<string, AxiosResponse<string>, null>({
 
 ##### axios(url[, config])
 ```javascript
-// 发送一个get请求（默认请求方式）
+// Send a GET request (default method).
 axios.get<string, AxiosResponse<string>, null>('https://www.xxx.com/info', { params: { key: "value" } })
 .then((response: AxiosResponse) => {
   console.info("result:" + JSON.stringify(response.data));
@@ -174,8 +177,8 @@ axios.get<string, AxiosResponse<string>, null>('https://www.xxx.com/info', { par
 });
 ```
 
-#### 请求方法的 别名方式 来创建请求
-为方便起见，为所有支持的请求方法提供了别名。
+#### Create a request using the alias of the request method.
+For convenience, aliases are provided for all supported request methods.
 
 - axios.request(config)
 - axios.get(url[, config])
@@ -183,11 +186,12 @@ axios.get<string, AxiosResponse<string>, null>('https://www.xxx.com/info', { par
 - axios.post(url[, data[, config]])
 - axios.put(url[, data[, config]])
 
-> 注意:
-在使用别名方法时， url、method、data 这些属性都不必在配置中指定。
+> **NOTE**
+>
+> When the alias method is used, the **url**, **method**, and **data** attributes do not need to be specified in **config**.
 
 ```javascript
-// 发送get请求
+// Send a GET request.
 axios.get<string, AxiosResponse<string>, null>('https://www.xxx.com/info', { params: { key: "value" } })
 .then((response: AxiosResponse) => {
   console.info("result:" + JSON.stringify(response.data));
@@ -197,10 +201,10 @@ axios.get<string, AxiosResponse<string>, null>('https://www.xxx.com/info', { par
 });
 ```
 
-### axios 实例
+### Axios Instance
 
-#### 创建一个实例
-您可以使用自定义配置新建一个实例。<br/>
+#### Creating an Instance
+You can create an instance with custom configuration.<br>
 axios.create([config])
 ```javascript
 const instance = axios.create({
@@ -210,171 +214,156 @@ const instance = axios.create({
 });
 ```
 
-#### 实例方法
+#### Instance Methods
 - axios#request(config)
 - axios#get(url[, config])
 - axios#delete(url[, config])
 - axios#post(url[, data[, config]])
 - axios#put(url[, data[, config]])
 
-### 请求配置<span id=config></span>
-这些是创建请求时可以用的配置选项。只有 url 是必需的。如果没有指定 method，请求将默认使用 get 方法。
+### Requesting Configuration
+The following are the available **config** options for making requests. Only **url** is required. Requests will default to **GET** if **method **is not specified.
 
   ```javascript
 {
-    // `url` 是用于请求的服务器 URL
+    // url indicates the server URL used for the request.
     url: '/user',
     
-    // `method` 是创建请求时使用的方法 支持post/get/put/delete方法，不区分大小写，默认为get方法
+    // method indicates the method used for creating the request. The value is case-insensitive, and the options are post, get (default), put, and delete.
     method: 'get', // default
     
-    // `baseURL` 将自动加在 `url` 前面，除非 `url` 是一个绝对 URL。
-    // 它可以通过设置一个 `baseURL` 便于为 axios 实例的方法传递相对 URL
+    // baseURL is automatically prepended to url unless url is an absolute URL.
+    // It can be convenient to set baseURL for an instance of axios to pass relative URLs to methods of that instance.
     baseURL: 'https://www.xxx.com/info',
     
-    // `transformRequest` 允许在向服务器发送前，修改请求数据
-    // 它只能用于 'PUT', 'POST' 和 'PATCH' 这几个请求方法
-    // 数组中最后一个函数必须返回一个字符串， 一个Buffer实例，ArrayBuffer，FormData，或 Stream
-    // 你可以修改请求头。
-    transformRequest: [(data: ESObject, headers: AxiosRequestHeaders) => {
-       // 对发送的 data 进行任意转换处理
-       return data;
-     }],
+    // transformRequest allows request data to be changed before it is sent to the server.
+    // This option is only available for PUT, POST, and PATCH request methods.
+    // The last function in the array must return a string or an instance of Buffer, ArrayBuffer, FormData, or Stream.
+    // You may modify the headers object.
+    transformRequest: [function (data, headers) {
+      // You can transform the request data.
+      return data;
+    }],
 
-    // `transformResponse` 在传递给 then/catch 前，允许修改响应数据
-    transformResponse: [ (data: ESObject, headers: AxiosResponseHeaders, status?: number)=> {
-      // 对接收的 data 进行任意转换处理
+    // transformResponse allows response data to be changed before it is passed to then/catch.
+    transformResponse: [function (data) {
+      // You can transform the received data.
       return data;
     }],
     
-    // `headers` 是即将被发送的自定义请求头
+    // headers indicates an array of headers to be sent.
     headers: {'Content-Type': 'application/json'},
     
-    // `params` 是即将与请求一起发送的 URL 参数
-    // 必须是一个无格式对象(plain object)，其他对象如 URLSearchParams ，必须使用 paramsSerializer 进行序列化
+    // params indicates an array of URL parameters to be sent with the request.
+    // It must be a plain object. Otherwise, the object, such as URLSearchParams, must be serialized using paramsSerializer.
     params: {
       ID: 12345
     },
     
-    // `paramsSerializer` 是一个负责 `params` 序列化的函数
+    // paramsSerializer is a function for params serialization.
     paramsSerializer: function(params) {
       return params
     },
     
-    // `data` 是作为请求主体被发送的数据
-    // 只适用于这些请求方法 'PUT', 'POST', 和 'PATCH'
-    // 在没有设置 `transformRequest` 时，必须是以下类型之一，其他类型使用 transformRequest 转换处理
+    // data indicates the data to be sent as the request body.
+    // This option is only available for PUT, POST, and PATCH request methods.
+    // If transformRequest is not set, the value must be one of the following types. Other types are converted using transformRequest.
     // - string, plain object, ArrayBuffer
     data: {
       firstName: 'Fred'
     },
     
-    // 发送请求体数据的可选语法
-    // 请求方式 post
-    // 只有 value 会被发送，key 则不会
+    // Optional syntax for sending request body data
+    // Request mode: POST
+    // Only the value is sent, not the key.
     data: 'Country=Brasil&City=Belo Horizonte',
     
-    // `timeout` 指定请求超时的毫秒数(0 表示无超时时间)
-    // 如果请求超过 `timeout` 的时间，请求将被中断
+    // timeout indicates the number of milliseconds before the request times out. The value 0 indicates that there is no timeout.
+    // If the request takes longer than the timeout time, it will be aborted.
     timeout: 1000,
-    // `readTimeout` 指定请求超时的毫秒数(0 表示无超时时间)
-    // 如果请求超过 `readTimeout` 的时间，请求将被中断
-    readTimeout: 1000,
-    // `connectTimeout` 指定请求连接服务器超时的毫秒数(0 表示无超时时间)
-    // 如果请求连接服务器超过 `connectTimeout` 的时间，请求将被中断
-    connectTimeout: 60000,
-    // `maxBodyLength`，指定网络请求内容的最大字节数(-1 表示无最大限制)
-    // 如果请求内容的字节数超过 `maxBodyLength`，请求将被中断并抛出异常
-    maxBodyLength: 5*1024*1024,
-    // `maxContentLength`，指定HTTP响应的最大字节数(-1 表示放开axios层限制),默认值为5*1024*1024，以字节为单位。最大值为100*1024*1024，以字节为单位
-    // 如果响应的最大字节数超过 `maxContentLength`，请求将被中断并抛出异常
-    maxContentLength: 5*1024*1024,
-    // `adapter` 允许自定义处理请求，这使测试更加容易。
-    // 返回一个 promise 并提供一个有效的响应 （参见 lib/adapters/README.md）。
+    
+    // adapter allows for custom handling of requests, which makes testing easier.
+    // Return a promise and supply a valid response (see lib/adapters/README.md).
     adapter: function (config) {
       /* ... */
     },
-    // 如果设置了此参数，系统将使用用户指定路径的CA证书，(开发者需保证该路径下CA证书的可访问性)，否则将使用系统预设CA证书，系统预设CA证书位置：/etc/ssl/certs/cacert.pem。证书路径为沙箱映射路径（开发者可通过Global.getContext().filesDir获取应用沙箱路径）。
+    // If this parameter is set, the system uses the CA certificate in the specified path (ensure that the CA certificate is accessible). Otherwise, the system uses the preset CA certificate in the /etc/ssl/certs/cacert.pem directory. The certificate path is a sandbox path, which can bed obtained through Global.getContext().filesDir.
     caPath: '',
 
-    // 客户端证书的clientCert字段，包括4个属性：
-    // 客户端证书（cert）、客户端证书类型（certType）、证书私钥（key）和密码短语（keyPasswd）。certPath和keyPath为证书沙箱映射路径
+    // clientCert indicates the client certificate. 
+    // It includes the following four attributes: cert, certType, key, and keyPasswd.
     clientCert:{
-        certPath: '',  // 客户端证书路径
-        certType: '',  // 客户端证书类型，包括pem、der、p12三种
-        keyPath: '',   // 证书私钥路径
-        keyPasswd: ''  // 密码短语
+        certPath: '',  // Client certificate path.
+        certType: '',  // Client certificate type, including pem, der, and p12.
+        keyPath: '',   // Path to the certificate key.
+        keyPasswd: ''  // Passphrase of the certificate.
     }
 
-    // 优先级，范围[1,1000]，默认是1，值越大，优先级越高；
+    // Priority. The value range is [1,1000]. The default value is 1. A larger value indicates a higher priority.
     priority: 1,
 
-    //  `responseType` 指定返回数据的类型，默认无此字段。如果设置了此参数，系统将优先返回指定的类型。
-    // 选项包括: string:字符串类型; object:对象类型; array_buffer:二进制数组类型。
+    // responseType indicates the type of the returned data. This parameter is not used by default. If it is set, the system returns the specified type of data preferentially.
+    // The options are 'string', 'object', and 'array_buffer'.
     responseType: 'string', 
 
     //  `proxy`
-    // 是否使用HTTP代理，默认为false，不使用代理。
-    // 当proxy为AxiosProxyConfig类型时，使用指定网络代理。
+    // Whether to use HTTP proxy. The default value is false, which means not to use HTTP proxy.
+    // When the proxy is of the AxiosProxyConfig type, the specified proxy is used.
     proxy: {
         host: 'xx', // Host port
         port: xx, // Host port
         exclusionList: [] // Do not use a blocking list for proxy servers
     }
     
-    // `onUploadProgress` 允许为上传处理进度事件
+    // onUploadProgress allows handling of progress events for uploads.
     onUploadProgress: function (progressEvent) {
-      // 对原生进度事件的处理
+      // Handle the native progress event.
     },
     
-    // `onDownloadProgress` 允许为下载处理进度事件，下载文件必须设置该事件
+    // onDownloadProgress allows handling of progress events for downloads. It must be set for file downloads.
     onDownloadProgress: function (progressEvent) {
-      // 对原生进度事件的处理
+      // Handle the native progress event.
     },
     
-    // 基于应用程序的上下文，只适用于上传/下载请求
+    // Application context-based, applicable only to upload/download requests
     context: context,
     
-    // 下载路径。此参数，只适用于下载请求，
-    // Stage模型下使用AbilityContext 类获取文件路径，比如：'${getContext(this).cacheDir}/test.txt’并将文件存储在此路径下
+    // Download path. This parameter applies only to download requests.
+    // In the stage model, use the AbilityContext class to obtain the file path, for example, ${getContext(this).cacheDir}/test.txt, and store the file in this path.
     filePath: context,
     }
 
 
-```
+  ```
 
-### 响应结构
-一个请求的响应包含以下信息。
+### Response Structure
+The response to a request contains the following information:
 
 ```javascript
 {
-  // `data` 由服务器提供的响应
+  // data indicates the response provided by the server.
   data: {},
 
-  // `status` 来自服务器响应的 HTTP 状态码
+  // status indicates the HTTP status code from the server response.
   status: 200,
 
-  // `statusText` 来自服务器响应的 HTTP 状态信息
+  // statusText indicates the HTTP status message from the server response.
   statusText: 'OK',
 
-  // `headers` 是服务器响应头
-  // 所有的 header 名称都是小写，而且可以使用方括号语法访问
-  // 例如: `response.headers['content-type']`
+  // headers indicates an array of HTTP headers whith which the server responds.
+  // All header names are in lowercase and can be accessed using the bracket notation.
+  // Example: response.headers['content-type']
   headers: {},
 
-  // `config` 是 `axios` 请求的配置信息
+  // config indicates the configuration information requested by Axios.
   config: {},
   
-  // `request` 是生成此响应的请求
+  // request indicates the request that generates the response.
   request: {}
-
-  // `performanceTiming` 计算HTTP请求的各个阶段所花费的时间
-  performanceTiming: http.PerformanceTiming
 }
 ```
-PerformanceTiming[属性含义](https://gitee.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-network-kit/js-apis-http.md#performancetiming11)
 
-当使用 then 时，您将接收如下响应:
+When **then** is used, you will receive the following response:
 
 ```javascript
 axios.get<string, AxiosResponse<string>, null>(this.getUrl)
@@ -388,95 +377,98 @@ axios.get<string, AxiosResponse<string>, null>(this.getUrl)
 
 ```
 
-### 默认配置
-您可以指定默认配置，它将作用于每个请求。
+### Configuration Defaults
+You can specify **config** defaults, which will be applied to every request.
 
-#### 全局 axios 默认值
+#### Global Axios Defaults
 ```javascript
 axios.defaults.baseURL = 'https://www.xxx.com';
 axios.defaults.headers.common['Authorization'] = AUTH_TOKEN;
 axios.defaults.headers.post['Content-Type'] = 'application/x-www-form-urlencoded';
 ```
 
-#### 自定义实例默认值
+#### Custom Instance Defaults
 ```javascript
-// 创建实例时配置默认值
+// Set config defaults when creating an instance.
 const instance = axios.create({
   baseURL: 'https://www.xxx.com'
 });
 
-// 创建实例后修改默认值
+// Change the defaults after the instance is created.
 instance.defaults.headers.common['Authorization'] = AUTH_TOKEN;
 ```
-配置的优先级
-配置将会按优先级进行合并。它的顺序是：在lib/defaults.js中找到的库默认值，然后是实例的 defaults 属性，最后是请求的 config 参数。后面的优先级要高于前面的。下面有一个例子。
+Configuration Priority
+Configurations are merged based on priorities. The priority order is as follows: library defaults found in **lib/defaults.js**, **defaults** property of the instance, and **config** parameter of the request. The latter takes precedence over the former. Here's an example.
 
 ```javascript
-// 使用库提供的默认配置创建实例
-// 此时超时配置的默认值是 `0`
+// Create an instance using the library defaults.
+// At this point the default timeout value is 0.
 const instance = axios.create();
 
-// 重写库的超时默认值
-// 现在，所有使用此实例的请求都将等待2.5秒，然后才会超时
+// Override the timeout default for the library.
+// Now, all requests using this instance will wait 2.5 seconds before timing out.
 instance.defaults.timeout = 2500;
 
-// 重写此请求的超时时间，因为该请求需要很长时间
+// Override timeout for this request because it's known to take a long time.
 instance.get<string, AxiosResponse<string>, null>(this.getUrl, {
   timeout: 5000
 })
 ```
 
-### 拦截器<span id=interceptors><span>
-在请求或响应被 then 或 catch 处理前拦截它们。
+### Interceptors
+You can intercept requests or responses before they are handled by **then** or **catch**.
 
 ```javascript
-// 添加请求拦截器
+// Add a request interceptor.
 axios.interceptors.request.use((config:InternalAxiosRequestConfig) => {
-  // 对请求数据做点什么
+  // Do something about the request data.
   return config;
 }, (error:AxiosError) => {
-  // 对请求错误做些什么
+  // Do something with the request error.
   return Promise.reject(error);
 });
 
 
-// 添加响应拦截器
+// Add a response interceptor.
 axios.interceptors.response.use((response:AxiosResponse)=> {
-  // 对响应数据做点什么
+  // Do something about the response data.
   return response;
 }, (error:AxiosError)=> {
-  // 对响应错误做点什么
+  // Do something with the response error.
   return Promise.reject(error);
 });
 
 ```
 
-移除拦截器
+Remove an interceptor.
 ```javascript
 const myInterceptor = axios.interceptors.request.use((response: AxiosResponse)=> {/*...*/});
 axios.interceptors.request.eject(myInterceptor);
 ```
-可以给自定义的 axios 实例添加拦截器
+You can add interceptors to a custom instance of Axios.
 ```javascript
 const instance = axios.create();
 instance.interceptors.request.use((config:InternalAxiosRequestConfig)=> {/*...*/});
 ```
 
-### 指定返回数据的类型
-`responseType` 指定返回数据的类型，默认无此字段。如果设置了此参数，系统将优先返回指定的类型。
-选项包括: string:字符串类型; object:对象类型; array_buffer:二进制数组类型。
-设置responseType后，response.data中的数据将为指定类型
+### Specifying the Type of the Returned Data
+**responseType** indicates the type of the returned data. This parameter is not used by default. If this parameter is set, the system returns the specified type of data preferentially.
+
+The options are 'string', 'object', and 'array_buffer'.
+
+After **responseType** is set, the data in **response.data** is of the specified type.
+
 ```javascript
  axios<string, AxiosResponse<string>, null>({
     url: 'https://www.xxx.com/info',
     method: 'get',
     responseType: 'array_buffer', 
   }).then((res: AxiosResponse) => {
-   // 处理请求成功的逻辑
+   // Logic to follow when the request is handled successfully.
   })
 ```
 
-> 注意：也可以通过重写transformResponse方法，修改返回数据；
+> Note: You can also override the transformResponse method to modify the returned data.
 ```javascript
  axios<string, AxiosResponse<string>, null>({
     url: 'https://www.xxx.com/info',
@@ -486,17 +478,17 @@ instance.interceptors.request.use((config:InternalAxiosRequestConfig)=> {/*...*/
       return data
     }
   }).then((res: AxiosResponse) => {
-   // 处理请求成功的逻辑
+   // Logic to follow when the request is handled successfully.
   })
 ```
 
-### 自定义ca证书
+### Specifying the CA Certificate
 
 ```javascript
   axios<infoModel, AxiosResponse<infoModel>, null>({
     url: 'https://www.xxx.com/xx',
     method: 'get',
-    caPath: '', //ca证书路径
+    caPath: '', // Path of the CA certificate
   }).then((res: AxiosResponse) => {
     // 
   }).catch((err: AxiosError) => {
@@ -504,18 +496,18 @@ instance.interceptors.request.use((config:InternalAxiosRequestConfig)=> {/*...*/
   })
 ```
 
-### 自定义客户端证书
+### Specifying the Client Certificate
 
 ```javascript
   axios<infoModel, AxiosResponse<infoModel>, null>({
     url: 'https://www.xxx.com/xx',
     method: 'get',
-    caPath: '', //ca证书路径
+    caPath: '', // Path of the CA certificate
     clientCert: {
-        certPath: '', //客户端证书路径
-        certType: 'p12', // 客户端证书类型，包括pem、der、p12三种
-        keyPath: '', //客户端私钥路径
-        keyPasswd: '' // 密码
+        certPath: '', // Client certificate path
+        certType: 'p12', // Client certificate type, which can be pem, der, or p12
+        keyPath: '', // Path of the client certificate key
+        keyPasswd:'' // Passphrase of the certificate
       }
   }).then((res: AxiosResponse) => {
     // 
@@ -524,7 +516,7 @@ instance.interceptors.request.use((config:InternalAxiosRequestConfig)=> {/*...*/
   })
 ```
 
-### 设置代理
+### Setting the Proxy
 ```javascript
     axios<string, AxiosResponse<string>, null>({
       url: 'xxx',
@@ -540,13 +532,13 @@ instance.interceptors.request.use((config:InternalAxiosRequestConfig)=> {/*...*/
       //
     })
 ```
-### 证书锁定
+### Locking the Certificate
 
-证书锁定的用法如下：
+To lock the certificate:
 
-需要在配置文件中对证书进行相关信息的配置：配置文件路径为：entry/src/main/resources/base/profile/network_config.json
+Set the certificate information in **entry/src/main/resources/base/profile/network_config.json**.
 
-配置文件：network_config
+
 ```javascript
 {
   "network-security-config": {
@@ -555,15 +547,15 @@ instance.interceptors.request.use((config:InternalAxiosRequestConfig)=> {/*...*/
         "domains": [
           {
             "include-subdomains": true,
-            "name": "x.x.x.x"  // ip地址或域名
+            "name": "x.x.x.x"  // IP address or domain name
           }
         ],
         "pin-set": {
-          "expiration": "2024-8-6", //证书锁定的有效期
+          "expiration": "2024-8-6", // Validity period of the certificate lock
           "pin": [
             {
-              "digest-algorithm": "sha256", //消息摘要的哈希算法，支持格式是sha256 
-              "digest": "WAFcHG6pAINrztx343ccddfzLOdfoDS9pPgMv2XHk=" //消息摘要
+              "digest-algorithm": "sha256", // Hash algorithm of the message digest. The value can only be sha256.
+              "digest": "WAFcHG6pAINrztx343ccddfzLOdfoDS9pPgMv2XHk=" // Message digest
             }
           ]
         }
@@ -573,9 +565,9 @@ instance.interceptors.request.use((config:InternalAxiosRequestConfig)=> {/*...*/
 }
 ```
 
-#### digest字段消息摘要获取
+#### Obtaining the Message Digest Through the digest Field
 
-使用openssl从服务器获取证书，并提取出消息摘要
+Use OpenSSL to obtain the certificate from the server and extract the message digest.
 ```javascript
 openssl s_client -connect host:port 2>&1 < /dev/null \
                     | sed -n '/-----BEGIN/,/-----END/p' \
@@ -587,17 +579,14 @@ openssl s_client -connect host:port 2>&1 < /dev/null \
 
 
 
-### 上传下载文件
-#### 上传文件示例
-- 上传文件需要单独导入FormData模块
-- 当前版本只支持 Stage 模型
-- 上传类型支持uri和ArrayBuffer，uri支持“internal”协议类型和沙箱路径。"internal://cache/"为必填字段，示例： internal://cache/path/to/file.txt；沙箱路径示例：cacheDir + '/hello.txt'
-- 请求的表单数据值为string类型
-- 支持设置多部分表单数据的数据名称和数据类型
-- 上传参数context:当uri为沙箱路径，无需传参context；若uri为“internal”协议类型，必须传参context
-- v2.2.1-rc.1及以下版本上传必须传context参数，v2.2.1-rc.1以上版本上传参数可去掉context参数
+### Uploading and Downloading Files
+#### Uploading Files
+- To upload files, the **FormData** module must be imported separately.
+- The current version supports only the stage model.
+- Files can be uploaded in URI or ArrayBuffer format. In URI format, the URI must start with "internal://cache/", for example, **internal://cache/path/to/file.txt**.
+- The request form data value is of the string type.
 
-##### 当上传的内容为ArrayBuffer时，用法如下
+##### To upload content in ArrayBuffer format, follow the usage below:
 
 ```javascript
 import axios from '@ohos/axios'
@@ -608,27 +597,26 @@ import fs from '@ohos.file.fs';
 let formData = new FormData()
 let cacheDir = getContext(this).cacheDir
 try {
-  // 写入
+  // Write the code
   let path = cacheDir + '/hello.txt';
   let file = fs.openSync(path, fs.OpenMode.CREATE | fs.OpenMode.READ_WRITE)
-  fs.writeSync(file.fd, "hello, world"); // 以同步方法将数据写入文件
-  fs.fsyncSync(file.fd); // 以同步方法同步文件数据。
+  fs.writeSync(file.fd, "hello, world"); // Write data to a file in synchronous mode.
+  fs.fsyncSync(file.fd); // Synchronize file data in synchronous mode.
   fs.closeSync(file.fd);
 
-  // 读取
+  // Read data.
   let file2 = fs.openSync(path, 0o2);
   let stat = fs.lstatSync(path);
   let buf2 = new ArrayBuffer(stat.size);
-  fs.readSync(file2.fd, buf2); // 以同步方法从流文件读取数据。
+  fs.readSync(file2.fd, buf2); // Read data from the stream file in synchronous mode.
   fs.fsyncSync(file2.fd);
   fs.closeSync(file2.fd);
 
   formData.append('file', buf2);
-  // formData.append('file', buf2, { filename: 'text.txt', type: 'text/plain'}); 设置多部分表单数据的数据名称和数据类型类型
 } catch (err) {
   console.info('err:' + JSON.stringify(err));
 }
-// 发送请求
+// Send a request.
 axios.post<string, AxiosResponse<string>, FormData>(this.uploadUrl, formData, {
   headers: { 'Content-Type': 'multipart/form-data' },
   context: getContext(this),
@@ -642,7 +630,7 @@ axios.post<string, AxiosResponse<string>, FormData>(this.uploadUrl, formData, {
 })
 ```
 
-##### 当上传的uri时，用法如下
+##### To upload content in URI format, follow the usage below:
 
 ```javascript
 import axios from '@ohos/axios'
@@ -650,9 +638,8 @@ import { FormData } from '@ohos/axios'
 
 let formData = new FormData()
 formData.append('file', 'internal://cache/blue.jpg')
-// formData.append('file', cacheDir + '/hello.txt'); uri支持传入沙箱路径
 
-// 发送请求
+// Send a request.
 axios.post<string, AxiosResponse<string>, FormData>('https://www.xxx.com/upload', formData, {
   headers: { 'Content-Type': 'multipart/form-data' },
   context: getContext(this),
@@ -666,32 +653,23 @@ axios.post<string, AxiosResponse<string>, FormData>('https://www.xxx.com/upload'
 })
 ```
 
-##### FormData介绍
-FormData对象是axios内部自定义的类型，用以将数据编译成键值对，以便用来发送数据。其主要用于发送表单数据，但亦可用于发送带键数据 (keyed data)。
-```
-import { FormData } from '@ohos/axios'
 
-let formData: FormData = new FormData();
+#### Downloading Files
+Set **filePath** to the download path (defaulted to **'internal://cache/'**).
+> **NOTE**
+>
+> **filePath:'workspace/test.txt'**: creates a **workspace** folder in the default path and saves the file to the folder.
+>
+> **filePath:'test.txt'**: saves the file to the default path.
+>
+> **filePath:'workspace/'**: creates a **workspace** folder in the default path and saves downloaded files to the folder.
 
-formData.append("username", "Groucho");
-formData.append("accountnum", "123456");
-formData.append("accountnum", "123456");
-formData.append("file", "internal://cache/xx/file.txt", { filename: "text.txt", type: "text/plain"}); 
-```
-上面的示例创建了一个 FormData 实例，包含"username"、"accountnum"字段。使用 append() 方法时，可以通过第三个可选参数设置多部分表单数据的数据名称和数据类型
-
-
-
-#### 下载文件示例
-设置下载路径filePath（默认在'internal://cache/'路径下）。<br/>
-- 当前版本只支持 Stage 模型，使用[AbilityContext](https://docs.openharmony.cn/pages/v4.1/zh-cn/application-dev/reference/apis-ability-kit/js-apis-inner-application-context.md) 类获取文件路径。
-- 下载文件时，如果filePath已存在该文件则下载失败，下载之前需要先删除文件
-- 不支持自动创建目录，若下载路径中的目录不存在，则下载失败
-- v2.2.1-rc.1及以下版本下载必须传context参数，v2.2.1-rc.1以上版本下载参数可去掉context参数
+- The current version supports only the stage model.<br>
+  If a file to be downloaded already exists in the path specified by **filePath**, the download fails. In this case, delete the existing file first.
 
 ```javascript
 let filePath = getContext(this).cacheDir + '/blue.jpg'
-// 下载。如果文件已存在，则先删除文件。
+// Download the file. If the file already exists, delete the existing one first.
 try {
   fs.accessSync(filePath);
   fs.unlinkSync(filePath);
@@ -700,7 +678,7 @@ try {
 axios({
   url: 'https://www.xxx.com/blue.jpg',
   method: 'get',
-  // context: getContext(this),
+  context: getContext(this),
   filePath: filePath ,
   onDownloadProgress: (progressEvent: AxiosProgressEvent): void => {
     console.info("progress: " + progressEvent && progressEvent.loaded && progressEvent.total ? Math.ceil(progressEvent.loaded / progressEvent.total * 100) : 0)
@@ -712,9 +690,9 @@ axios({
 })
 ```
 
-### 错误处理
+### Handling Errors
 
-####  错误处理示例代码
+####  Example
 ```javascript
 axios.get<string, AxiosResponse<string>, null>('/user/12345')
   .catch((error:AxiosError)=> {
@@ -724,68 +702,66 @@ axios.get<string, AxiosResponse<string>, null>('/user/12345')
   });
 ```
 
-#### 错误码
-- 以下错误码的详细介绍参见 [HTTP错误码](https://docs.openharmony.cn/pages/v5.0/zh-cn/application-dev/reference/apis-network-kit/errorcode-net-http.md)
-- HTTP 错误关系映射：2300000 + curl错误码。 更多错误码，可参考：[curl错误码](https://curl.se/libcurl/c/libcurl-errors.html)
+#### Error Codes
+- For detailed descriptions of the following network error codes, see[HTTP error codes](https://docs.openharmony.cn/pages/v5.0/zh-cn/application-dev/reference/apis-network-kit/errorcode-net-http.md)
+- HTTP Error relational mapping:2300000 + curl error code. More error codes, 可参考：[curl error codes](https://curl.se/libcurl/c/libcurl-errors.html)
 
-| 名称 | 参数类型 | 可读 | 可写 | 说明 |
+| Name| Type| Readable| Writable| Description|
 | -------- | -------- | -------- | -------- | -------- |
-| NETWORK_MOBILE | number | 是 | 否 | 使用蜂窝网络时允许下载的位标志。 |
-| NETWORK_WIFI | number | 是 | 否 | 使用WLAN时允许下载的位标志。 |
-| ERROR_CANNOT_RESUME<sup>7+</sup> | number | 是 | 否 | 某些临时错误导致的恢复下载失败。 |
-| ERROR_DEVICE_NOT_FOUND<sup>7+</sup> | number | 是 | 否 | 找不到SD卡等存储设备。 |
-| ERROR_FILE_ALREADY_EXISTS<sup>7+</sup> | number | 是 | 否 | 要下载的文件已存在，下载会话不能覆盖现有文件。 |
-| ERROR_FILE_ERROR<sup>7+</sup> | number | 是 | 否 | 文件操作失败。 |
-| ERROR_HTTP_DATA_ERROR<sup>7+</sup> | number | 是 | 否 | HTTP传输失败。 |
-| ERROR_INSUFFICIENT_SPACE<sup>7+</sup> | number | 是 | 否 | 存储空间不足。 |
-| ERROR_TOO_MANY_REDIRECTS<sup>7+</sup> | number | 是 | 否 | 网络重定向过多导致的错误。 |
-| ERROR_UNHANDLED_HTTP_CODE<sup>7+</sup> | number | 是 | 否 | 无法识别的HTTP代码。 |
-| ERROR_UNKNOWN<sup>7+</sup> | number | 是 | 否 | 未知错误。 |
-| PAUSED_QUEUED_FOR_WIFI<sup>7+</sup> | number | 是 | 否 | 下载被暂停并等待WLAN连接，因为文件大小超过了使用蜂窝网络的会话允许的最大值。 |
-| PAUSED_UNKNOWN<sup>7+</sup> | number | 是 | 否 | 未知原因导致暂停下载。 |
-| PAUSED_WAITING_FOR_NETWORK<sup>7+</sup> | number | 是 | 否 | 由于网络问题（例如网络断开）而暂停下载。 |
-| PAUSED_WAITING_TO_RETRY<sup>7+</sup> | number | 是 | 否 | 发生网络错误，将重试下载会话。 |
-| SESSION_FAILED<sup>7+</sup> | number | 是 | 否 | 下载会话已失败，将不会重试。 |
-| SESSION_PAUSED<sup>7+</sup> | number | 是 | 否 | 下载会话已暂停。 |
-| SESSION_PENDING<sup>7+</sup> | number | 是 | 否 | 正在调度下载会话。 |
-| SESSION_RUNNING<sup>7+</sup> | number | 是 | 否 | 下载会话正在进行中。 |
-| SESSION_SUCCESSFUL<sup>7+</sup> | number | 是 | 否 | 下载会话已完成。 |
+| NETWORK_MOBILE | number | Yes| No| Whether download is allowed on a mobile network.|
+| NETWORK_WIFI | number | Yes| No| Whether download is allowed on a WLAN.|
+| ERROR_CANNOT_RESUME<sup>7+</sup> | number | Yes| No| Failure to resume the download due to an error.|
+| ERROR_DEVICE_NOT_FOUND<sup>7+</sup> | number | Yes| No| Failure to find a storage device such as a memory card.|
+| ERROR_FILE_ALREADY_EXISTS<sup>7+</sup> | number | Yes| No| Failure to download the file because it already exists.|
+| ERROR_FILE_ERROR<sup>7+</sup> | number | Yes| No| File operation failure.|
+| ERROR_HTTP_DATA_ERROR<sup>7+</sup> | number | Yes| No| HTTP transmission failure.|
+| ERROR_INSUFFICIENT_SPACE<sup>7+</sup> | number | Yes| No| Insufficient storage space.|
+| ERROR_TOO_MANY_REDIRECTS<sup>7+</sup> | number | Yes| No| Error caused by too many network redirections.|
+| ERROR_UNHANDLED_HTTP_CODE<sup>7+</sup> | number | Yes| No| Unidentified HTTP code.|
+| ERROR_UNKNOWN<sup>7+</sup> | number | Yes| No| Unknown error.|
+| PAUSED_QUEUED_FOR_WIFI<sup>7+</sup> | number | Yes| No| Download paused and queuing for a WLAN connection, because the file size exceeds the maximum value allowed for a mobile network session.|
+| PAUSED_UNKNOWN<sup>7+</sup> | number | Yes| No| Download paused due to unknown reasons.|
+| PAUSED_WAITING_FOR_NETWORK<sup>7+</sup> | number | Yes| No| Download paused due to a network connection problem, for example, network disconnection.|
+| PAUSED_WAITING_TO_RETRY<sup>7+</sup> | number | Yes| No| Download paused and then retried.|
+| SESSION_FAILED<sup>7+</sup> | number | Yes| No| Download failure without retry.|
+| SESSION_PAUSED<sup>7+</sup> | number | Yes| No| Download paused.|
+| SESSION_PENDING<sup>7+</sup> | number | Yes| No| Download pending.|
+| SESSION_RUNNING<sup>7+</sup> | number | Yes| No| Download in progress.|
+| SESSION_SUCCESSFUL<sup>7+</sup> | number | Yes| No| Successful download.|
 
-## 约束与限制
+## Constraints
 
-在下述版本验证通过：
-DevEco Studio: NEXT Developer Beta1(5.0.3.122), SDK: API12(5.0.0.18)
+Axios has been verified in the following versions:
 
-> 注意：除双向证书验证及证书锁定功能必须使用API11外，其余功能支持API10
+DevEco Studio: 4.1 Canary2(4.1.3.325), SDK: API11(4.1.0.36)
 
-## FAQ
-- 服务器返回多个cookie，response.header中只能读取首个cookie。<br>
-由于该库底层依赖ohos.net.http模块，ohos.net.http也存在此问题，204.1.0.33 镜像版本已修复此问题。
-- 下载文件不会自动创建目录，若下载路径中的目录不存在，则下载失败。如filePath为getContext(this).cacheDir/download/test.txt，download目录不存在则下载失败。
+> **NOTE**
+>
+> The certificate-based bidirectional authentication and certificate pinning features are available only in API version 11. Other features are available since API version 9.
 
-## 目录结构
+## Directory Structure
 ```javascript
 |---- axios
-|     |---- AppScope  # 示例代码文件夹
-|     |---- entry  # 示例代码文件夹
-|     |---- screenshots #截图
-|     |---- library  # axios库文件夹
-|           |---- build  # axios模块打包后的文件
+|     |---- AppScope  # Sample code
+|     |---- entry  # Sample code
+|     |---- screenshots # Screenshots
+|     |---- axios  # Axios library folder
+|           |---- build  # Files generated after Axios builds
 |           |---- src  # 模块代码
-|                |---- ets/components   # 模块代码
-|                     |---- lib         # axios 网络请求核心代码
-|            |---- index.js        # 入口文件
-|            |---- index.d.ts      # 声明文件
-|            |---- *.json5      # 配置文件
-|     |---- README.md  # 安装使用方法
-|     |---- README.OpenSource  # 开源说明
-|     |---- CHANGELOG.md  # 更新日志
+|                |---- ets/components   # Module code
+|                     |---- lib         # Axios network request core code
+|            |---- index.js        # Entry file
+|            |---- index.d.ts      # Declaration file
+|            |---- *.json5      # Configuration file
+|     |---- README.md  # File that describes how to download and use Axios
+|     |---- README.OpenSource  # Open source notice
+|     |---- CHANGELOG.md  # Changelog
 ```
 
-## 贡献代码
+## How to Contribute
 
-使用过程中发现任何问题都可以提[Issue](https://gitee.com/openharmony-sig/axios/issues) 给我们，当然，我们也非常欢迎你给我们提[PR](https://gitee.com/openharmony-sig/axios/pulls) 。
+If you find any problem when using Axios, submit an [issue](https://gitee.com/openharmony-sig/axios/issues) or a [PR](https://gitee.com/openharmony-sig/axios/pulls) to us.
 
-## 开源协议
+## License
 
-本项目基于 [MIT license](https://gitee.com/openharmony-sig/axios/blob/master/LICENSE) ，请自由地享受和参与开源。
+The repository is based on [MIT](https://gitee.com/openharmony-sig/axios/blob/master/LICENSE).
