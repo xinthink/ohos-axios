@@ -116,6 +116,10 @@ function toFormData(obj, formData, options) {
   function convertValue(value) {
     if (value === null) return '';
 
+    if (utils.isNumber(value)) {
+      return value.toString();
+    }
+
     if (utils.isDate(value)) {
       return value.toISOString();
     }
