@@ -20,10 +20,9 @@ import AxiosError from '../../../lib/core/AxiosError';
 import request from '@ohos.request';
 import fs from '@ohos.file.fs';
 import { setOptions, judgeMaxContentLength } from './index';
-import { LogUtil } from '../../LogUtil'
 
 function download(httpConfig, resolve, reject) {
-    const { httpRequest,fullPath,config } = httpConfig;
+    const { httpRequest, fullPath, config } = httpConfig;
     let options = setOptions(config, options => {
         // 添加filePath
         if (config.filePath) {
@@ -33,7 +32,7 @@ function download(httpConfig, resolve, reject) {
     let response = {
         data: null,
         status: 0,
-        statusText: "",
+        statusText: '',
         headers: config.header,
         config: config,
         request: httpRequest
@@ -51,78 +50,96 @@ function download(httpConfig, resolve, reject) {
 
     // 发送下载请求
     try {
-        const fileStream = fs.createStreamSync(options.filePath, "a+");
-        httpRequest.on("headersReceive", (header) => {
-            response.headers = header;
-            const totalSize = Number(header['content-length']);
-            if(totalSize) {
-                judgeMaxContentLength(totalSize, config, reject, httpRequest,(valid)=>{
-                    // 校验失败，移除监听
-                    if(!valid) {
-                        removeEvent(httpRequest);
-                        fileStream.close();
-                    }
-                });
-            }
-        });
-        // 用于订阅HTTP流式响应数据接收进度事件
-        httpRequest.on('dataReceiveProgress', ({receiveSize,totalSize}) => {
-            if (typeof config.onDownloadProgress === 'function') {
-                config.onDownloadProgress({
-                    loaded: receiveSize,
-                    total: totalSize
-                })
-            }
-        });
-        httpRequest.on('dataReceive', (arraybuffer) => {
-            try {
-                if (fileStream.writeSync(arraybuffer)) {
-                    // 如果写入成功，则不需要定时器
-                    return;
-                }
-                // 如果写入失败，则加入定时器，控制写入速度
-                const timer = setTimeout(() => {
-                    if (fileStream.writeSync(arraybuffer)) {
-                        // 写入成功，则清空定时器
-                        clearTimeout(timer);
-                    }
-                }, 1000);
-            } catch (err) {
-                removeEvent(httpRequest);
-                let s = JSON.stringify(err);
-                reject(new AxiosError(s, AxiosError.ERR_BAD_RESPONSE, config, request, request));
-            }
-        });
-        // 用于订阅HTTP流式响应数据接收完毕事件
-        httpRequest.on('dataEnd', () => {
-            removeEvent(httpRequest);
-            fileStream.close()
-
-        });
-        // 填写http请求的url地址，可以带参数也可以不带参数。URL地址需要开发者自定义。GET请求的参数可以在extraData中指定
-        let url = buildURL(fullPath, config.params, config.paramsSerializer)
-        LogUtil.debug(`download url:${url}, options: ${JSON.stringify(options)}`);
-        httpRequest.requestInStream(url, options,
-            (err, data) => {
-                response.status = data;
-                if (!err) {
-                    let resultData = '';
-                    if (data === 200 || data === 304) {
-                        resultData = 'download success!';
-                    }
-                    settleResult(resultData, data);
-                } else {
-                    removeEvent(httpRequest);
-                    reject(new AxiosError(JSON.stringify(err), null, config, request, request));
-                }
-            }
-        )
+        const fileStream = fs.createStreamSync(options.filePath, 'a+');
+        headersReceiveRequest(httpRequest, fileStream);
+        dataReceiveProgressRequest(httpRequest);
+        dataReceive(httpRequest);
+        downRequest(httpRequest);
     } catch (err) {
         removeEvent(httpRequest);
         let s = JSON.stringify(err);
         reject(new AxiosError(s, AxiosError.ERR_BAD_OPTION_VALUE, config, request, request));
     }
 }
+
+function headersReceiveRequest(httpRequest, fileStream) {
+    httpRequest.on('headersReceive', (header) => {
+        response.headers = header;
+        const totalSize = Number(header['content-length']);
+        if (totalSize) {
+            judgeMaxContentLength(totalSize, config, reject, httpRequest, (valid) => {
+                // 校验失败，移除监听
+                checkValid(valid);
+            });
+        }
+    });
+}
+
+function checkValid(valid) {
+    if (!valid) {
+        removeEvent(httpRequest);
+        fileStream.close();
+    }
+}
+
+function dataReceiveProgressRequest(httpRequest) {
+    // 用于订阅HTTP流式响应数据接收进度事件
+    httpRequest.on('dataReceiveProgress', ({ receiveSize, totalSize }) => {
+        if (typeof config.onDownloadProgress === 'function') {
+            config.onDownloadProgress({
+                loaded: receiveSize,
+                total: totalSize
+            });
+        }
+    });
+}
+
+function dataReceive(httpRequest) {
+    httpRequest.on('dataReceive', (arraybuffer) => {
+        try {
+            if (fileStream.writeSync(arraybuffer)) {
+                // 如果写入成功，则不需要定时器
+                return;
+            }
+            // 如果写入失败，则加入定时器，控制写入速度
+            const timer = setTimeout(() => {
+                fileStream.writeSync(arraybuffer) ? clearTimeout(timer) : null;
+            }, 1000);
+        } catch (err) {
+            removeEvent(httpRequest);
+            let s = JSON.stringify(err);
+            reject(new AxiosError(s, AxiosError.ERR_BAD_RESPONSE, config, request, request));
+        }
+    });
+}
+
+function downRequest(httpRequest) {
+    // 用于订阅HTTP流式响应数据接收完毕事件
+    httpRequest.on('dataEnd', () => {
+        removeEvent(httpRequest);
+        fileStream.close();
+
+    });
+    // 填写http请求的url地址，可以带参数也可以不带参数。URL地址需要开发者自定义。GET请求的参数可以在extraData中指定
+    let url = buildURL(fullPath, config.params, config.paramsSerializer);
+    httpRequest.requestInStream(url, options,
+        (err, data) => {
+            response.status = data;
+            if (!err) {
+                let resultData = '';
+                if (data === 200 || data === 304) {
+                    resultData = 'download success!';
+                }
+                settleResult(resultData, data);
+            } else {
+                removeEvent(httpRequest);
+                reject(new AxiosError(JSON.stringify(err), null, config, request, request));
+            }
+        }
+    );
+}
+
+
 // 移除监听
 const removeEvent = (httpRequest) => {
     httpRequest.off('headersReceive');
