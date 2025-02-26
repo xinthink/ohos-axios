@@ -42,7 +42,7 @@ export default function AxiosUploadTest() {
       try {
         writeFile(cacheDir, 'upload_onUploadProgress.txt', '上传文件，查看进度事件')
       }catch (err){
-        hilog.info(DOMAIN, TAG, " file error: " +JSON.stringify(err) );
+        hilog.info(DOMAIN, TAG, " file error: " + JSON.stringify(err) );
         expect().assertFail()
       }
 
