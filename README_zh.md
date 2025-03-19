@@ -18,7 +18,7 @@
 ohpm install @ohos/axios
 ```
 
-OpenHarmony ohpm 环境配置等更多内容，请参考[如何安装 OpenHarmony ohpm 包](https://gitee.com/openharmony-tpc/docs/blob/master/OpenHarmony_har_usage.md)
+OpenHarmony ohpm 环境配置等更多内容，请参考[如何安装 OpenHarmony ohpm 包](https://gitcode.com/openharmony-tpc/docs/blob/master/OpenHarmony_har_usage.md)
 
 ## 需要权限
 ```
@@ -372,7 +372,7 @@ const instance = axios.create({
   performanceTiming: http.PerformanceTiming
 }
 ```
-PerformanceTiming[属性介绍](https://gitee.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-network-kit/js-apis-http.md#performancetiming11)
+PerformanceTiming[属性介绍](https://gitcode.com/openharmony/docs/blob/master/zh-cn/application-dev/reference/apis-network-kit/js-apis-http.md#performancetiming11)
 
 当使用 then 时，您将接收如下响应:
 
@@ -793,8 +793,8 @@ DevEco Studio: NEXT Developer Beta1(5.0.3.122), SDK: API12(5.0.0.18)
 
 ## 贡献代码
 
-使用过程中发现任何问题都可以提交[Issue](https://gitee.com/openharmony-sig/axios/issues)，当然，也非常欢迎提交[PR](https://gitee.com/openharmony-sig/axios/pulls) 。
+使用过程中发现任何问题都可以提交[Issue](https://gitcode.com/openharmony-sig/ohos_axios/issues)，当然，也非常欢迎提交[PR](https://gitcode.com/openharmony-sig/ohos_axios/pulls) 。
 
 ## 开源协议
 
-本项目遵循 [MIT License](https://gitee.com/openharmony-sig/axios/blob/master/LICENSE)。
+本项目遵循 [MIT License](https://gitcode.com/openharmony-sig/ohos_axios/blob/master/LICENSE)。

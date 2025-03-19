@@ -18,7 +18,7 @@ Axios is a promise-based network request library that runs in Node.js and browse
 ohpm install @ohos/axios
 ```
 
-For details about the OpenHarmony ohpm environment configuration, see [Installing the OpenHarmony HAR](https://gitee.com/openharmony-tpc/docs/blob/master/OpenHarmony_har_usage.md).
+For details about the OpenHarmony ohpm environment configuration, see [Installing the OpenHarmony HAR](https://gitcode.com/openharmony-tpc/docs/blob/master/OpenHarmony_har_usage.md).
 
 ## Required Permissions
 ```
@@ -768,8 +768,8 @@ DevEco Studio: 4.1 Canary2(4.1.3.325), SDK: API11(4.1.0.36)
 
 ## How to Contribute
 
-If you find any problem when using Axios, submit an [issue](https://gitee.com/openharmony-sig/axios/issues) or a [PR](https://gitee.com/openharmony-sig/axios/pulls) to us.
+If you find any problem when using Axios, submit an [issue](https://gitcode.com/openharmony-sig/ohos_axios/issues) or a [PR](https://gitcode.com/openharmony-sig/ohos_axios/pulls) to us.
 
 ## License
 
-The repository is based on [MIT](https://gitee.com/openharmony-sig/axios/blob/master/LICENSE).
+The repository is based on [MIT](https://gitcode.com/openharmony-sig/ohos_axios/blob/master/LICENSE).
