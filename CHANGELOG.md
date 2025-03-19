@@ -1,5 +1,7 @@
 # Changelog
-## [v2.2.5-rc.2] 2025.02
+
+## [v2.2.5] 2025.03
+- Release the official version
 - Add device types
 
 ## [v2.2.5-rc.1] 2025.01
