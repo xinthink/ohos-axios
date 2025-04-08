@@ -68,7 +68,7 @@ function setupEventListeners(httpRequest, fileStream, config, response, reject) 
     httpRequest.on('headersReceive', onHeadersReceive(httpRequest, fileStream, response, config, reject));
     httpRequest.on('dataReceiveProgress', onDataReceiveProgress(config));
     httpRequest.on('dataReceive', onDataReceive(httpRequest, fileStream, config, reject));
-    httpRequest.on('dataEnd', () => ()=>{
+    httpRequest.on('dataEnd', () => {
         removeEvent(httpRequest);
         fileStream.close();
     });
