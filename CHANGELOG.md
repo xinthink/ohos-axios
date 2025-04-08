@@ -1,4 +1,6 @@
 # Changelog
+## [v2.2.6] 2025.04
+- Fixed file defects caused by the dataend callback
 
 ## [v2.2.5] 2025.03
 - Release the official version
