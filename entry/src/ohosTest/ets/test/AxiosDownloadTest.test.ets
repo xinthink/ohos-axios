@@ -54,6 +54,10 @@ export default function AxiosDownloadTest() {
         let endTime = new Date().getTime()
         let averageTime = (endTime - startTime) * 1000 / HTTP_COUNT
         hilog.info(DOMAIN, TAG, " download averageTime: " + averageTime + ' μs');
+        let stat = fs.statSync(filePath)
+        console.log(stat.size.toString());
+        expect(stat.size === 27541)
+          .assertTrue()
         expect(res.data === 'download success!')
           .assertTrue()
         done()
