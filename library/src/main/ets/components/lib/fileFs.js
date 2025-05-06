@@ -14,7 +14,8 @@
  */
 
 import fs from '@ohos.file.fs';
-import hilog from '@ohos.hilog';
+import { LogUtil } from './LogUtil';
+
 const TAG = '[tpc].[axios]';
 const DOMAIN = 0x0001
 
@@ -25,13 +26,19 @@ const DOMAIN = 0x0001
  * @param content: file content
  */
 const writeFile = (path, name, content) => {
-    if (!fs.accessSync(path)) {
-        fs.mkdirSync(path);
+    LogUtil.info('writeFile: ' + path);
+    try {
+        if (!fs.accessSync(path)) {
+            fs.mkdirSync(path);
+        }
+        let file = fs.openSync(`${path}/${name}`, fs.OpenMode.CREATE | fs.OpenMode.READ_WRITE);
+        fs.writeSync(file.fd, content);
+        fs.fsyncSync(file.fd);
+        fs.closeSync(file);
     }
-    let file = fs.openSync(`${path}/${name}`, fs.OpenMode.CREATE | fs.OpenMode.READ_WRITE);
-    fs.writeSync(file.fd, content);
-    fs.fsyncSync(file.fd);
-    fs.closeSync(file);
+    catch (err) {
+        LogUtil.error(`writeFile file failed with error message: ${err.message}, code: ${err.code}`);
+    }
 }
 
 /**
@@ -40,6 +47,7 @@ const writeFile = (path, name, content) => {
  * @param options: request configuration
  */
 const deleteFile = (cacheDir, options) => {
+    LogUtil.info('deleteFile: ' + cacheDir);
     const axios_temp = 'axios_temp'
     let path_temp = `${cacheDir}/${axios_temp}/`;
     try {
@@ -62,7 +70,7 @@ const deleteFile = (cacheDir, options) => {
         }
     }
     catch (err) {
-        hilog.error(DOMAIN, TAG, `delete file failed with error message message: ${err.message}, code: ${err.code}`);
+        LogUtil.error(`delete file failed with error message: ${err.message}, code: ${err.code}`);
     }
 }
 
@@ -71,13 +79,19 @@ const deleteFile = (cacheDir, options) => {
  * @param fullPath: full file path
  */
 const readFile = (fullPath)=>{
-    let file = fs.openSync(fullPath, 0o2);
-    let stat = fs.lstatSync(fullPath);
-    let buf = new ArrayBuffer(stat.size);
-    fs.readSync(file.fd, buf);
-    fs.fsyncSync(file.fd);
-    fs.closeSync(file.fd);
-    return buf
+    try {
+        let file = fs.openSync(fullPath, 0o2);
+        let stat = fs.lstatSync(fullPath);
+        let buf = new ArrayBuffer(stat.size);
+        fs.readSync(file.fd, buf);
+        fs.fsyncSync(file.fd);
+        fs.closeSync(file.fd);
+        return buf
+    } catch (e) {
+        LogUtil.error(`read file failed with error message message: ${err.message}, code: ${err.code}`);
+        return undefined;
+    }
+
 }
 
 export { writeFile, deleteFile, readFile }
