@@ -2,6 +2,8 @@ var express = require("express");
 var router = express.Router();
 var multer = require("multer");
 const bodyParser = require('body-parser')
+const path = require('path');
+const fs = require('fs')
 
 var TpcController = require("../controllers/tpcController");
 var FileController = require("../controllers/fileController");
@@ -9,6 +11,11 @@ var FileController = require("../controllers/fileController");
 var storage = multer.diskStorage({
   //保存路径
   destination: function (req, file, cb) {
+    // 确保上传目录存在
+    const uploadDir = path.join(path.dirname(__dirname), 'public', 'upload');
+    if (!fs.existsSync(uploadDir)) {
+      fs.mkdirSync(uploadDir, { recursive: true});
+    }
     cb(null, "./public/upload");
   },
   //保存在 destination 中的文件名
@@ -54,7 +61,7 @@ router.get("/", FileController.getHomePage);
 router.post("/tpc/upload", uploads.single("file"), FileController.uploadFile);
 
 // 上传多个文件
-router.post("/tpc/uploadMul", FileController.uploadMulFile);
+router.post("/tpc/uploadMul", uploads.array("file", 5), FileController.uploadMulFile);
 
 // 下载
 router.get("/tpc/download/:path", FileController.downloadFile);
