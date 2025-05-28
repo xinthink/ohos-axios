@@ -1,25 +1,11 @@
 const fs = require("fs");
 const path = require("path");
 const { resolve } = require("path");
-const PUBLIC_PATH = path.resolve(__dirname, "../public");
+const PUBLIC_PATH = path.resolve(__dirname, "../public/upload");
 const zlib = require("zlib");
 
 var multer = require("multer");
-var storage = multer.diskStorage({
 
-  //保存路径
-  destination: function (req, file, cb) {
-    cb(null, "./public/upload");
-  },
-  //保存在 destination 中的文件名
-  filename: function (req, file, cb) {
-    const originalName = file.originalname ? file.originalname : Date.now() + ''
-    const filename = req.body.name ?  req.body.name : originalName;
-    cb(null, filename)
-  }
-});
-var uploads = multer({ storage: storage });
-var upload_middle = uploads.array("file", 3);
 const SUCCESS_CODE = 0;
 
 /**
@@ -53,12 +39,19 @@ const deleteFile = (req, res) => {
  * @param res response
  */
 const uploadFile = (req, res) => {
+  let data = [];
+  if (req && req.file) {
+    data.push({
+      originalname: req.file.originalname,
+      url: `${global.SERVER_URL}/upload/${req.file.originalname}`,
+      size: req.file.size,
+      mimetype: req.file.mimetype
+    });
+  }
   res.send({
     code: SUCCESS_CODE,
     msg: "success",
-    data: {
-      url: `http://139.9.199.99:4000/${req.body.name}`,
-    },
+    data: data
   });
 };
 
@@ -69,19 +62,22 @@ const uploadFile = (req, res) => {
  * @param res response
  */
 const uploadMulFile = (req, res) => {
-  upload_middle(req, res, function (err) {
-    if (err instanceof multer.MulterError) {
-      // 发生错误
-      res.json(500, { error: "上传失败，文件最多上传三个" });
-    } else {
-      res.send({
-        code: SUCCESS_CODE,
-        msg: "success",
-        data: {
-          url: `http://139.9.199.99:4000/${req.body.name}`,
-        },
-      });
-    }
+  let data = [];
+  if (req && req.files) {
+    req.files.forEach((file) => {
+      let item = {
+        originalname: file.originalname,
+        url: `${global.SERVER_URL}/upload/${file.originalname}`,
+        size: file.size,
+        mimetype: file.mimetype
+      };
+      data.push(item);
+    });
+  }
+  res.send({
+    code: SUCCESS_CODE,
+    msg: "success",
+    data: data
   });
 };
 
@@ -110,7 +106,7 @@ const uploadFileBlob = (req, res) => {
       code: SUCCESS_CODE,
       msg: "success",
       data: {
-        url: `http://139.9.199.99:3000/${'./public/upload' + fileName}`,
+        url: `${global.SERVER_URL}/${'public/upload' + fileName}`,
       }
     });
   });
@@ -128,7 +124,7 @@ const uploadFileBlobs = (req, res) => {
     code: SUCCESS_CODE,
     msg: "success",
     data: {
-      url: `http://139.9.199.99:3000/${'./public/upload' + fileName}`,
+      url: `${global.SERVER_URL}/${'public/upload' + fileName}`,
     }
   });
 };
@@ -171,13 +167,6 @@ const downloadFile = (req, res) => {
 
   // 说明了实体主体内对象的媒体类型，这是一个二进制文件类型
   res.setHeader("Content-Type", "application/octet-stream");
-
-  // 响应状态为200
-  res.status(200);
-  res.send({
-    code: SUCCESS_CODE,
-    msg: req.originalUrl + "下载完成",
-  });
 
   // 通过fs模块创建二进制流，并将其二进制流推送到响应主体中
   fs.createReadStream(downloadPath).pipe(res);
