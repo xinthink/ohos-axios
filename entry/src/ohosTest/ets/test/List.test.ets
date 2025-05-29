@@ -27,18 +27,18 @@ import AxiosMaxBodyLengthTest from './AxiosMaxBodyLengthTest.test'
 import AxiosMaxContentLengthTest from './AxiosMaxContentLengthTest.test'
 
 export default function testsuite() {
-  AxiosProxyTest()
-  abilityTest()
-  AxiosCertificate()
-  AxiosTest()
-  AxiosConfigTest()
-  AxiosResponseTest()
-  AxiosUploadTest()
-  AxiosDownloadTest()
-  AxiosPinning()
-  AxiosConnectTimeoutTest()
-  AxiosReadTimeoutTest()
-  AxiosMaxBodyLengthTest()
-  AxiosMaxContentLengthTest()
+  AxiosProxyTest();
+  abilityTest();
+  AxiosCertificate();
+  AxiosTest();
+  AxiosConfigTest();
+  AxiosResponseTest();
+  AxiosUploadTest();
+  AxiosDownloadTest();
+  AxiosPinning();
+  AxiosConnectTimeoutTest();
+  AxiosReadTimeoutTest();
+  AxiosMaxBodyLengthTest();
+  AxiosMaxContentLengthTest();
 }
 

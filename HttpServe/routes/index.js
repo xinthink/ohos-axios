@@ -3,7 +3,8 @@ var router = express.Router();
 var multer = require("multer");
 const bodyParser = require('body-parser')
 const path = require('path');
-const fs = require('fs')
+const fs = require('fs');
+const iconv = require('iconv-lite');
 
 var TpcController = require("../controllers/tpcController");
 var FileController = require("../controllers/fileController");
@@ -20,8 +21,10 @@ var storage = multer.diskStorage({
   },
   //保存在 destination 中的文件名
   filename: function (req, file, cb) {
-    const originalName = file.originalname ? file.originalname : Date.now() + ''
-    const filename = req.body.name ?  req.body.name : originalName;
+    const originalName = file.originalname ? file.originalname : Date.now() + '';
+    // 处理中文乱码
+    const decodeName = iconv.decode(Buffer.from(originalName, 'binary'), 'utf8');
+    const filename = req.body.name ?  req.body.name : decodeName;
     cb(null, filename)
   },
 });
@@ -57,11 +60,8 @@ router.get("/tpc/redirect2", TpcController.getRedirect2);
 // 主页
 router.get("/", FileController.getHomePage);
 
-// 上传单个文件
-router.post("/tpc/upload", uploads.single("file"), FileController.uploadFile);
-
-// 上传多个文件
-router.post("/tpc/uploadMul", uploads.array("file", 5), FileController.uploadMulFile);
+// 上传单个/多个文件
+router.post("/tpc/upload", uploads.any(), FileController.uploadFile);
 
 // 下载
 router.get("/tpc/download/:path", FileController.downloadFile);

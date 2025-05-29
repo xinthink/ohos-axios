@@ -14,25 +14,25 @@
  */
 
 import hilog from '@ohos.hilog';
-import { describe, it, expect } from '@ohos/hypium'
+import { describe, it, expect } from '@ohos/hypium';
 import axios from '@ohos/axios';
-import { AxiosRequestConfig, AxiosResponse, AxiosError } from '@ohos/axios'
-import { InfoModel, } from '../../../main/ets/types/types'
+import { AxiosResponse } from '@ohos/axios'
+import { InfoModel, } from '../../../main/ets/types/types';
 import fs from '@ohos.file.fs';
 import { GlobalContext } from '../testability/GlobalContext';
-import { LOG,XTS_CONFIG } from '../../../main/ets/common/Common'
-import { writeFile, readFile } from '../../../main/ets/common/fileFs'
+import { LOG, DEMO_CONFIG as XTS_CONFIG } from '../../../main/ets/common/Common';
+import { writeFile } from '../../../main/ets/common/fileFs';
+import { isSuccess } from '../utils/utils';
 
 export default function abilityTest() {
 
   describe('AxiosCertificate', () => {
     const TAG = LOG.TAG;
     const DOMAIN = LOG.DOMAIN;
-    const path_oneWayAuth = XTS_CONFIG.path_oneWayAuth; // 单向校验请求路径
-    const path_mutualAuth_noPsw = XTS_CONFIG.path_mutualAuth_noPsw; // 双向校验无密码请求路径
-    const path_mutualAuth_hasPsw = XTS_CONFIG.path_mutualAuth_hasPsw; // 双向校验有密码请求路径
-    const path_certificate_pin = XTS_CONFIG.path_certificate_pin; //证书锁定的请求路径
-    const pwd = XTS_CONFIG.psw
+    const path_oneWayAuth = XTS_CONFIG.clientCert_oneWayAuth; // 单向校验请求路径
+    const path_mutualAuth_noPsw = XTS_CONFIG.clientCert_noPsw; // 双向校验无密码请求路径
+    const path_mutualAuth_hasPsw = XTS_CONFIG.clientCert_hasPsw; // 双向校验有密码请求路径
+    const pwd = XTS_CONFIG.psw;
 
     //单向认证，pem格式证书
     it('caPath_pem', 1, async (done: Function) => {
@@ -52,23 +52,23 @@ export default function abilityTest() {
         }
 
         // 发送请求
-        let startTime = new Date().getTime()
+        let startTime = new Date().getTime();
         axios<InfoModel, AxiosResponse<InfoModel>, null>({
           url: path_oneWayAuth,
           method: 'get',
           caPath: filePath,
         }).then((res: AxiosResponse<InfoModel>) => {
-          let endTime = new Date().getTime()
+          let endTime = new Date().getTime();
           let averageTime = endTime - startTime;
           hilog.info(DOMAIN, TAG, " caPath_pem averageTime: " + averageTime + ' μs');
           hilog.info(DOMAIN, TAG, " caPath_pem averageTime: " + JSON.stringify(res.status));
-          expect(res && res.status && res.status === 200)
-            .assertTrue()
-          done()
+          expect(isSuccess(res))
+            .assertTrue();
+          done();
         })
       }
       catch (err) {
-        expect().assertFail()
+        expect().assertFail();
       }
     })
 
@@ -89,19 +89,19 @@ export default function abilityTest() {
 
         if (ca != null) {
           path_ca = filesDir + "/ca.crt";
-          writeFile(filesDir, 'ca.crt', ca.buffer)
+          writeFile(filesDir, 'ca.crt', ca.buffer);
         }
         if (client != null) {
           path_client = filesDir + "/client.p12";
-          writeFile(filesDir, 'client.p12', client.buffer)
+          writeFile(filesDir, 'client.p12', client.buffer);
         }
         if (key != null) {
           path_key = filesDir + "/client.key";
-          writeFile(filesDir, 'client.key', key.buffer)
+          writeFile(filesDir, 'client.key', key.buffer);
         }
 
         // 发送请求
-        let startTime = new Date().getTime()
+        let startTime = new Date().getTime();
         axios<InfoModel, AxiosResponse<InfoModel>, null>({
           url: path_mutualAuth_noPsw,
           method: 'get',
@@ -112,17 +112,17 @@ export default function abilityTest() {
             keyPath: path_key,
           }
         }).then((res: AxiosResponse<InfoModel>) => {
-          let endTime = new Date().getTime()
-          let averageTime = endTime - startTime
+          let endTime = new Date().getTime();
+          let averageTime = endTime - startTime;
           hilog.info(DOMAIN, TAG, " clientCert_noPsw_p12 averageTime: " + averageTime + ' μs');
           hilog.info(DOMAIN, TAG, " clientCert_noPsw_p12 averageTime: " + JSON.stringify(res.status));
-          expect(res && res.status && res.status === 200)
-            .assertTrue()
-          done()
+          expect(isSuccess(res))
+            .assertTrue();
+          done();
         })
       }
       catch (err) {
-        expect().assertFail()
+        expect().assertFail();
       }
     })
 
@@ -143,15 +143,15 @@ export default function abilityTest() {
 
         if (ca != null) {
           path_ca = filesDir + "/ca.crt";
-          writeFile(filesDir, 'ca.crt', ca.buffer)
+          writeFile(filesDir, 'ca.crt', ca.buffer);
         }
         if (client != null) {
           path_client = filesDir + "/client.crt";
-          writeFile(filesDir, 'client.crt', client.buffer)
+          writeFile(filesDir, 'client.crt', client.buffer);
         }
         if (key != null) {
           path_key = filesDir + "/client.key";
-          writeFile(filesDir, 'client.key', key.buffer)
+          writeFile(filesDir, 'client.key', key.buffer);
         }
 
         // 发送请求
@@ -170,9 +170,9 @@ export default function abilityTest() {
           let averageTime = endTime - startTime;
           hilog.info(DOMAIN, TAG, " clientCert_noPsw_pem averageTime: " + averageTime + ' μs');
           hilog.info(DOMAIN, TAG, " clientCert_noPsw_pem averageTime: " + JSON.stringify(res.status));
-          expect(res && res.status && res.status === 200)
-            .assertTrue()
-          done()
+          expect(isSuccess(res))
+            .assertTrue();
+          done();
         })
       }
       catch (err) {
@@ -195,15 +195,15 @@ export default function abilityTest() {
 
         if (ca != null) {
           path_ca = filesDir + "/ca.crt";
-          writeFile(filesDir, 'ca.crt', ca.buffer)
+          writeFile(filesDir, 'ca.crt', ca.buffer);
         }
         if (client != null) {
           path_client = filesDir + "/client.p12";
-          writeFile(filesDir, 'client.p12', client.buffer)
+          writeFile(filesDir, 'client.p12', client.buffer);
         }
 
         // 发送请求
-        let startTime = new Date().getTime()
+        let startTime = new Date().getTime();
         axios<InfoModel, AxiosResponse<InfoModel>, null>({
           url: path_mutualAuth_hasPsw,
           method: 'get',
@@ -215,17 +215,17 @@ export default function abilityTest() {
             keyPasswd: pwd
           }
         }).then((res: AxiosResponse<InfoModel>) => {
-          let endTime = new Date().getTime()
-          let averageTime = endTime - startTime
+          let endTime = new Date().getTime();
+          let averageTime = endTime - startTime;
           hilog.info(DOMAIN, TAG, " clientCert_hasPsw_p12 averageTime: " + averageTime + ' μs');
           hilog.info(DOMAIN, TAG, " clientCert_hasPsw_p12 averageTime: " + JSON.stringify(res.status));
-          expect(res && res.status && res.status === 200)
-            .assertTrue()
-          done()
+          expect(isSuccess(res))
+            .assertTrue();
+          done();
         })
       }
       catch (err) {
-        expect().assertFail()
+        expect().assertFail();
       }
     })
 
@@ -246,19 +246,19 @@ export default function abilityTest() {
 
         if (ca != null) {
           path_ca = filesDir + "/ca.crt";
-          writeFile(filesDir, 'ca.crt', ca.buffer)
+          writeFile(filesDir, 'ca.crt', ca.buffer);
         }
         if (client != null) {
           path_client = filesDir + "/client.crt";
-          writeFile(filesDir, 'client.crt', client.buffer)
+          writeFile(filesDir, 'client.crt', client.buffer);
         }
         if (key != null) {
           path_key = filesDir + "/client.key";
-          writeFile(filesDir, 'client.key', key.buffer)
+          writeFile(filesDir, 'client.key', key.buffer);
         }
 
         // 发送请求
-        let startTime = new Date().getTime()
+        let startTime = new Date().getTime();
         axios<InfoModel, AxiosResponse<InfoModel>, null>({
           url: path_mutualAuth_hasPsw,
           method: 'get',
@@ -270,17 +270,17 @@ export default function abilityTest() {
             keyPasswd: pwd
           }
         }).then((res: AxiosResponse<InfoModel>) => {
-          let endTime = new Date().getTime()
-          let averageTime = endTime - startTime
+          let endTime = new Date().getTime();
+          let averageTime = endTime - startTime;
           hilog.info(DOMAIN, TAG, " clientCert_hasPsw_pem averageTime: " + averageTime + ' μs');
           hilog.info(DOMAIN, TAG, " clientCert_hasPsw_pem averageTime: " + JSON.stringify(res.status));
-          expect(res && res.status && res.status === 200)
-            .assertTrue()
-          done()
+          expect(isSuccess(res))
+            .assertTrue();
+          done();
         })
       }
       catch (err) {
-        expect().assertFail()
+        expect().assertFail();
       }
     })
   })
