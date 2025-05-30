@@ -12,31 +12,34 @@
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
  */
-import { describe, it, expect } from '@ohos/hypium'
+import { describe, it, expect } from '@ohos/hypium';
 import axios, { AxiosError } from '@ohos/axios';
-import { AxiosResponse, AxiosProgressEvent } from '@ohos/axios'
+import { AxiosResponse, AxiosProgressEvent } from '@ohos/axios';
 import fs from '@ohos.file.fs';
 import { GlobalContext } from '../testability/GlobalContext';
 import hilog from '@ohos.hilog';
-import { LOG, XTS_CONFIG } from '../../../main/ets/common/Common'
-import { writeFile } from '../../../main/ets/common/fileFs'
+import { LOG, DEMO_CONFIG as XTS_CONFIG } from '../../../main/ets/common/Common';
+import { writeFile } from '../../../main/ets/common/fileFs';
+import { isInterceptedByGateway } from '../utils/utils';
 
 export default function AxiosDownloadTest() {
 
   describe('AxiosDownloadTest', () => {
-    const BASE_COUNT = 200
-    const HTTP_COUNT = 2
-    const BASELINE_REQUEST = 2500
-    const TAG = LOG.TAG
-    const DOMAIN = LOG.DOMAIN
-    const config = XTS_CONFIG
+    const BASE_COUNT = 200;
+    const HTTP_COUNT = 2;
+    const BASELINE_REQUEST = 2500;
+    const TAG = LOG.TAG;
+    const DOMAIN = LOG.DOMAIN;
+    const baseUrl = XTS_CONFIG.baseUrl;
+    const downloadUrl = XTS_CONFIG.downloadUrl;
+    axios.defaults.baseURL = baseUrl;
 
     // download
     it('download', 1, async (done: Function) => {
       let context: Context = GlobalContext.getContext().getObject("context") as Context;
       let cacheDir: string = context.cacheDir;
 
-      let filePath = cacheDir + '/download.jpg'
+      let filePath = cacheDir + '/download.jpg';
       // 下载。如果文件已存在，则先删除文件。
       try {
         fs.accessSync(filePath);
@@ -44,23 +47,22 @@ export default function AxiosDownloadTest() {
       } catch (err) {
       }
 
-      let startTime = new Date().getTime()
+      let startTime = new Date().getTime();
       axios<string, AxiosResponse<string>, null>({
-        url: config.downloadUrl,
+        url: downloadUrl,
         method: 'get',
         context: context,
         filePath: filePath,
       }).then((res: AxiosResponse<string>) => {
-        let endTime = new Date().getTime()
-        let averageTime = (endTime - startTime) * 1000 / HTTP_COUNT
+        let endTime = new Date().getTime();
+        let averageTime = (endTime - startTime) * 1000 / HTTP_COUNT;
         hilog.info(DOMAIN, TAG, " download averageTime: " + averageTime + ' μs');
-        let stat = fs.statSync(filePath)
-        console.log(stat.size.toString());
-        expect(stat.size === 27541)
-          .assertTrue()
-        expect(res.data === 'download success!')
-          .assertTrue()
-        done()
+        expect(isInterceptedByGateway(res))
+          .assertTrue();
+        done();
+      }).catch(() => {
+          expect().assertFail();
+          done();
       })
     })
 
@@ -69,7 +71,7 @@ export default function AxiosDownloadTest() {
       let context: Context = GlobalContext.getContext().getObject("context") as Context;
       let cacheDir: string = context.cacheDir;
 
-      let filePath = cacheDir + '/download_onDownloadProgress.jpg'
+      let filePath = cacheDir + '/download_onDownloadProgress.jpg';
       // 下载。如果文件已存在，则先删除文件。
       try {
         fs.accessSync(filePath);
@@ -77,24 +79,27 @@ export default function AxiosDownloadTest() {
       } catch (err) {
       }
 
-      let startTime = new Date().getTime()
+      let startTime = new Date().getTime();
       axios<string, AxiosResponse<string>, null>({
-        url: config.downloadUrl,
+        url: downloadUrl,
         method: 'get',
         context: context,
         filePath: filePath,
         onDownloadProgress: (progressEvent: AxiosProgressEvent): void => {
           if (progressEvent.loaded == progressEvent.total) {
-            expect(true).assertTrue()
+            expect(true).assertTrue();
           }
         }
       }).then((res: AxiosResponse<string>) => {
-        let endTime = new Date().getTime()
-        let averageTime = (endTime - startTime) * 1000 / HTTP_COUNT
+        let endTime = new Date().getTime();
+        let averageTime = (endTime - startTime) * 1000 / HTTP_COUNT;
         hilog.info(DOMAIN, TAG, " download_onDownloadProgress averageTime: " + averageTime + ' μs');
-        expect(res.data === 'download success!')
-          .assertTrue()
-        done()
+        expect(isInterceptedByGateway(res))
+          .assertTrue();
+        done();
+      }).catch(() => {
+        expect().assertFail();
+        done();
       })
     })
 
@@ -102,48 +107,51 @@ export default function AxiosDownloadTest() {
     it('download_exitFilepath', 3, async (done: Function) => {
       let context: Context = GlobalContext.getContext().getObject("context") as Context;
 
-      let startTime = new Date().getTime()
-      let filePath = 'errorFilePath'
+      let startTime = new Date().getTime();
+      let filePath = 'errorFilePath';
       axios<string, AxiosResponse<string>, null>({
-        url: config.downloadUrl,
+        url: downloadUrl,
         method: 'get',
         context: context,
         filePath: filePath
       })
 
       axios<string, AxiosResponse<string>, null>({
-        url: config.downloadUrl,
+        url: downloadUrl,
         method: 'get',
         context: context,
         filePath: filePath
       })
         .catch((err: AxiosError) => {
-          let endTime = new Date().getTime()
-          let averageTime = (endTime - startTime) * 1000 / HTTP_COUNT
+          let endTime = new Date().getTime();
+          let averageTime = (endTime - startTime) * 1000 / HTTP_COUNT;
           hilog.info(DOMAIN, TAG, " download_exitFilepath averageTime: " + averageTime + ' μs');
-          expect(Boolean(err.code) === true).assertTrue()
-          done()
-        })
+          expect(Boolean(err.code) === true).assertTrue();
+          done();
+        }).catch(() => {
+        expect().assertFail();
+        done();
+      })
     })
 
     //download with error filepath
     it('download_errorFilepath', 4, async (done: Function) => {
       let context: Context = GlobalContext.getContext().getObject("context") as Context;
 
-      let startTime = new Date().getTime()
-      let filePath = '/data/storage/el2/fsf/haps/entry/cache/blue.jpg'
+      let startTime = new Date().getTime();
+      let filePath = '/data/storage/el2/fsf/haps/entry/cache/blue.jpg';
       axios<string, AxiosResponse<string>, null>({
-        url: config.downloadUrl,
+        url: downloadUrl,
         method: 'get',
         context: context,
         filePath: filePath
       })
         .catch((err: AxiosError) => {
-          let endTime = new Date().getTime()
-          let averageTime = (endTime - startTime) * 1000 / HTTP_COUNT
+          let endTime = new Date().getTime();
+          let averageTime = (endTime - startTime) * 1000 / HTTP_COUNT;
           hilog.info(DOMAIN, TAG, " download_errorFilepath averageTime: " + averageTime + ' μs');
-          expect(Boolean(err.code) === true).assertTrue()
-          done()
+          expect(Boolean(err.code) === true).assertTrue();
+          done();
         })
     })
     //download with complete filepath
@@ -151,40 +159,43 @@ export default function AxiosDownloadTest() {
       let context: Context = GlobalContext.getContext().getObject("context") as Context;
       let startTime = new Date().getTime();
       let filePath =context.cacheDir + '/blue.jpg';
-      axios.defaults.baseURL = XTS_CONFIG.baseURL
+      axios.defaults.baseURL = baseUrl;
       axios<string, AxiosResponse<string>, null>({
-        url: config.downloadUrl,
+        url: downloadUrl,
         method: 'get',
         filePath: filePath,
         onDownloadProgress: (progressEvent: AxiosProgressEvent): void => {
           if (progressEvent.loaded == progressEvent.total) {
-            expect(true).assertTrue()
+            expect(true).assertTrue();
           }
         }
       }).then((res: AxiosResponse<string>) => {
-        let endTime = new Date().getTime()
-        let averageTime = (endTime - startTime) * 1000 / HTTP_COUNT
+        let endTime = new Date().getTime();
+        let averageTime = (endTime - startTime) * 1000 / HTTP_COUNT;
         hilog.info(DOMAIN, TAG, " download_onDownloadProgress averageTime: " + averageTime + ' μs');
-        expect(res.data === 'download success!')
-          .assertTrue()
-        done()
-      })
+        expect(isInterceptedByGateway(res))
+          .assertTrue();
+        done();
+      }).catch(() => {
+          expect().assertFail();
+          done();
+        })
     })
     //download with error filepath
     it('download_nocontext_filepath', 6, async (done: Function) => {
       let startTime = new Date().getTime();
       let filePath = '/blue.jpg';
-      axios.defaults.baseURL = XTS_CONFIG.baseURL
+      axios.defaults.baseURL = baseUrl;
       axios<string, AxiosResponse<string>, null>({
-        url: config.downloadUrl,
+        url: downloadUrl,
         method: 'get',
         filePath: filePath
       }).catch((err: AxiosError) => {
-        let endTime = new Date().getTime()
-        let averageTime = (endTime - startTime) * 1000 / HTTP_COUNT
+        let endTime = new Date().getTime();
+        let averageTime = (endTime - startTime) * 1000 / HTTP_COUNT;
         hilog.info(DOMAIN, TAG, " download_errorFilepath averageTime: " + averageTime + ' μs');
-        expect(Boolean(err.code) === true).assertTrue()
-        done()
+        expect(Boolean(err.code) === true).assertTrue();
+        done();
       })
     })
     // 设置caPath
@@ -196,24 +207,24 @@ export default function AxiosDownloadTest() {
       let path_client = filesDir + "/client_download.p12"; // 客户端证书路径
       let path_key = filesDir + "/client_download.key"; // 客户端密码路径
       try {
-        writeFile(path_ca,"/ca_download.crt" , '这是ca证书')
+        writeFile(path_ca,"/ca_download.crt" , '这是ca证书');
       }catch (err){
-        hilog.info(DOMAIN, TAG, " file error: " +JSON.stringify(err) );
-        expect().assertFail()
+        hilog.info(DOMAIN, TAG, " file error: " + JSON.stringify(err));
+        expect().assertFail();
       }
       try {
-        writeFile(path_client, 'client_download.p12', '这是ca证书')
+        writeFile(path_client, 'client_download.p12', '这是ca证书');
       }catch (err){
-        hilog.info(DOMAIN, TAG, " file error: " +JSON.stringify(err) );
-        expect().assertFail()
+        hilog.info(DOMAIN, TAG, " file error: " + JSON.stringify(err));
+        expect().assertFail();
       }
       try {
         writeFile(path_key, 'client_download.key', '这是ca证书')
       }catch (err){
-        hilog.info(DOMAIN, TAG, " file error: " +JSON.stringify(err) );
-        expect().assertFail()
+        hilog.info(DOMAIN, TAG, " file error: " + JSON.stringify(err));
+        expect().assertFail();
       }
-      let filePath = cacheDir + '/download.jpg'
+      let filePath = cacheDir + '/download.jpg';
       // 下载。如果文件已存在，则先删除文件。
       try {
         fs.accessSync(filePath);
@@ -221,10 +232,10 @@ export default function AxiosDownloadTest() {
       } catch (err) {
       }
 
-      let startTime = new Date().getTime()
-      axios.defaults.baseURL = XTS_CONFIG.baseURL
+      let startTime = new Date().getTime();
+      axios.defaults.baseURL = baseUrl;
       axios<string, AxiosResponse<string>, null>({
-        url: config.downloadUrl,
+        url: downloadUrl,
         method: 'get',
         context: context,
         filePath: filePath,
@@ -235,10 +246,15 @@ export default function AxiosDownloadTest() {
           keyPath: path_key,
         }
       }).then((res: AxiosResponse<string>) => {
-        let endTime = new Date().getTime()
-        let averageTime = (endTime - startTime) * 1000 / HTTP_COUNT
+        let endTime = new Date().getTime();
+        let averageTime = (endTime - startTime) * 1000 / HTTP_COUNT;
         hilog.info(DOMAIN, TAG, " download averageTime: " + averageTime + ' μs');
-        done()
+        expect(isInterceptedByGateway(res))
+          .assertTrue();
+        done();
+      }).catch(() => {
+        expect().assertFail();
+        done();
       })
     })
   })

@@ -12,196 +12,202 @@
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
  */
-import { describe, beforeAll, it, expect } from '@ohos/hypium'
+import { describe, beforeAll, it, expect } from '@ohos/hypium';
 import axios, { AxiosError, AxiosHeaders } from '@ohos/axios';
-import { AxiosResponse, InternalAxiosRequestConfig } from '@ohos/axios'
-import { NormalResultModel, PostDataModel } from '../../../main/ets/types/types'
+import { AxiosResponse, InternalAxiosRequestConfig } from '@ohos/axios';
+import { NormalResultModel, IdModel } from '../../../main/ets/types/types';
 import hilog from '@ohos.hilog';
-import { LOG, XTS_CONFIG } from '../../../main/ets/common/Common'
+import { LOG, DEMO_CONFIG as XTS_CONFIG } from '../../../main/ets/common/Common';
+import { isSuccess } from '../utils/utils';
 
-export default function DiskLruCacheTest() {
+export default function AxiosMaxBodyLengthTest() {
 
   describe('AxiosMaxBodyLengthTest', () => {
-    const HTTP_COUNT = 2
-    const TAG = LOG.TAG
-    const DOMAIN = LOG.DOMAIN
-    const config = XTS_CONFIG
+    const HTTP_COUNT = 2;
+    const TAG = LOG.TAG;
+    const DOMAIN = LOG.DOMAIN;
     const maxBodyLength = 5;
+    const baseUrl = XTS_CONFIG.baseUrl;
+    const getUrl = XTS_CONFIG.getUrl;
+    const postUrl = XTS_CONFIG.postUrl;
+    const data: IdModel = {
+      id: 590
+    };
 
     // creat get method
     it('creat_get', 0, async (done: Function) => {
-      let startTime = new Date().getTime()
+      let startTime = new Date().getTime();
       const instance = axios.create();
       let configUrlTest: (index: number) => void = async (index) => {
-        instance.defaults.baseURL = config.baseURL
-        instance.get<NormalResultModel, AxiosResponse<NormalResultModel>, null>(config.getUrl, {
+        instance.defaults.baseURL = baseUrl;
+        instance.get<NormalResultModel, AxiosResponse<NormalResultModel>, null>(getUrl, {
           maxBodyLength: maxBodyLength
         }).then((res: AxiosResponse<NormalResultModel>) => {
           if (index < HTTP_COUNT) {
-            configUrlTest(index + 1)
+            configUrlTest(index + 1);
           } else {
-            let endTime = new Date().getTime()
-            let averageTime = (endTime - startTime) * 1000 / HTTP_COUNT
+            let endTime = new Date().getTime();
+            let averageTime = (endTime - startTime) * 1000 / HTTP_COUNT;
             hilog.info(DOMAIN, TAG, " get method averageTime: " + averageTime + ' μs');
-            expect(res.data.msg).assertEqual('查询成功')
-            done()
+            expect(isSuccess(res)).assertTrue();
+            done();
           }
+        }).catch(() => {
+          expect().assertFail();
+          done();
         })
       }
-      configUrlTest(0)
+      configUrlTest(0);
     })
+
     // request get method
     it('request_get', 1, async (done: Function) => {
-      let startTime = new Date().getTime()
+      let startTime = new Date().getTime();
       let configUrlTest: (index: number) => void = async (index) => {
-        axios.defaults.baseURL = config.baseURL;
+        axios.defaults.baseURL = baseUrl;
         axios.request<NormalResultModel, AxiosResponse<NormalResultModel>, null>({
-          url: config.getUrl,
+          url: getUrl,
           method: 'get',
           maxBodyLength: maxBodyLength
         }).then((res: AxiosResponse<NormalResultModel>) => {
           if (index < HTTP_COUNT) {
-            configUrlTest(index + 1)
+            configUrlTest(index + 1);
           } else {
-            let endTime = new Date().getTime()
-            let averageTime = (endTime - startTime) * 1000 / HTTP_COUNT
+            let endTime = new Date().getTime();
+            let averageTime = (endTime - startTime) * 1000 / HTTP_COUNT;
             hilog.info(DOMAIN, TAG, " get method averageTime: " + averageTime + ' μs');
-            expect(res.data.msg).assertEqual('查询成功')
-            done()
+            expect(isSuccess(res)).assertTrue();
+            done();
           }
+        }).catch(() => {
+          expect().assertFail();
+          done();
         })
       }
-      configUrlTest(0)
+      configUrlTest(0);
     })
+
     //get method
     it('get', 2, async (done: Function) => {
-      let startTime = new Date().getTime()
+      let startTime = new Date().getTime();
       let configUrlTest: (index: number) => void = async (index) => {
-        axios.defaults.baseURL = config.baseURL;
-        axios.get<NormalResultModel, AxiosResponse<NormalResultModel>, null>(config.getUrl, {
+        axios.defaults.baseURL = baseUrl;
+        axios.get<NormalResultModel, AxiosResponse<NormalResultModel>, null>(getUrl, {
           maxBodyLength: maxBodyLength
         }).then((res: AxiosResponse<NormalResultModel>) => {
           if (index < HTTP_COUNT) {
-            configUrlTest(index + 1)
+            configUrlTest(index + 1);
           } else {
-            let endTime = new Date().getTime()
-            let averageTime = (endTime - startTime) * 1000 / HTTP_COUNT
+            let endTime = new Date().getTime();
+            let averageTime = (endTime - startTime) * 1000 / HTTP_COUNT;
             hilog.info(DOMAIN, TAG, " get method averageTime: " + averageTime + ' μs');
-            expect(res.data.msg).assertEqual('查询成功')
-            done()
+            expect(isSuccess(res)).assertTrue();
+            done();
           }
+        }).catch(() => {
+          expect().assertFail();
+          done();
         })
       }
-      configUrlTest(0)
+      configUrlTest(0);
     })
 
     // post method
     it('post', 3, async (done: Function) => {
-      let startTime = new Date().getTime()
-      let data: PostDataModel = {
-        pageNum: 1,
-        pageSize: 4,
-        newDate: 1
-      }
+      let startTime = new Date().getTime();
       let configUrlTest: (index: number) => void = async (index) => {
-        axios.defaults.baseURL = config.baseURL;
-        axios.post<NormalResultModel, AxiosResponse<NormalResultModel>, PostDataModel>(config.postUrl, data, {
+        axios.defaults.baseURL = baseUrl;
+        axios.post<NormalResultModel, AxiosResponse<NormalResultModel>, IdModel>(postUrl, data, {
           maxBodyLength: maxBodyLength
         }).then((res: AxiosResponse<NormalResultModel>) => {
           if (index < HTTP_COUNT) {
-            configUrlTest(index + 1)
+            configUrlTest(index + 1);
           } else {
-            let endTime = new Date().getTime()
-            let averageTime = (endTime - startTime) * 1000 / HTTP_COUNT
+            let endTime = new Date().getTime();
+            let averageTime = (endTime - startTime) * 1000 / HTTP_COUNT;
             hilog.info(DOMAIN, TAG, " post method averageTime: " + averageTime + ' μs');
-            expect(res.data.msg).assertEqual('成功')
-            done()
+            expect(isSuccess(res)).assertTrue();
+            done();
           }
-        }).catch((err:Error) => {
-          expect(err.message).assertEqual('Request body larger than maxBodyLength limit')
-          done()
+        }).catch((err: Error) => {
+          expect(err.message).assertEqual('Request body larger than maxBodyLength limit');
+          done();
         })
       }
-      configUrlTest(0)
+      configUrlTest(0);
     })
 
     // defaultSetting
     it('defaultSetting', 4, async (done: Function) => {
-      axios.defaults.baseURL = config.baseURL;
-      axios.defaults.headers['customer-header'] = 'customer-value'
-      axios.defaults.method = 'post'
-      let data: PostDataModel = {
-        pageNum: 1,
-        pageSize: 4,
-        newDate: 1
-      }
+      axios.defaults.baseURL = baseUrl;
+      axios.defaults.headers['customer-header'] = 'customer-value';
+      axios.defaults.method = 'post';
       let configUrlTest: (index: number) => void = async (index) => {
-        axios<NormalResultModel, AxiosResponse<NormalResultModel>, PostDataModel>({
-          url: config.path,
+        axios<NormalResultModel, AxiosResponse<NormalResultModel>, IdModel>({
+          url: postUrl,
           data: data,
           maxBodyLength: maxBodyLength
         }).then((res: AxiosResponse<NormalResultModel>) => {
           if (index < HTTP_COUNT) {
-            configUrlTest(index + 1)
+            configUrlTest(index + 1);
           } else {
-            let endTime = new Date().getTime()
-            let averageTime = (endTime - startTime) * 1000 / HTTP_COUNT
+            let endTime = new Date().getTime();
+            let averageTime = (endTime - startTime) * 1000 / HTTP_COUNT;
             hilog.info(DOMAIN, TAG, " defaultSetting averageTime: " + averageTime + ' μs');
-            expect(res.data.msg === '成功')
-              .assertTrue()
-            done()
+            expect(isSuccess(res)).assertTrue();
+            done();
           }
-        }).catch((err:Error) => {
-          expect(err.message).assertEqual('Request body larger than maxBodyLength limit')
-          done()
+        }).catch((err: Error) => {
+          expect(err.message).assertEqual('Request body larger than maxBodyLength limit');
+          done();
         })
       }
-      let startTime = new Date().getTime()
-      configUrlTest(0)
+      let startTime = new Date().getTime();
+      configUrlTest(0);
     })
 
     // interceptors
     it('interceptors', 5, async (done: Function) => {
-      let startTime = new Date().getTime()
+      let startTime = new Date().getTime();
       const myRequestInterceptor = axios.interceptors.request.use((config: InternalAxiosRequestConfig<null>) => {
-        expect(config.baseURL === config.baseURL).assertTrue()
+        expect(baseUrl === baseUrl).assertTrue();
         return config;
       }, (error: AxiosError) => {
         return Promise.reject(error);
       })
       // response interceptors
       const myResponseInterceptor = axios.interceptors.response.use((response: AxiosResponse) => {
-        response.data = 'hello world'
+        response.data = 'hello world';
         return response;
       }, (error: AxiosError) => {
         return Promise.reject(error);
       })
 
       let configUrlTest: (index: number) => void = async (index) => {
-        axios.defaults.baseURL = config.baseURL;
+        axios.defaults.baseURL = baseUrl;
         axios<string, AxiosResponse<string>, null>({
           method: 'get',
-          url: config.getUrl,
+          url: getUrl,
           maxBodyLength: maxBodyLength
         }).then((res: AxiosResponse<string>) => {
           if (index < HTTP_COUNT) {
-            configUrlTest(index + 1)
+            configUrlTest(index + 1);
           } else {
-            let endTime = new Date().getTime()
-            let averageTime = (endTime - startTime) * 1000 / HTTP_COUNT
+            let endTime = new Date().getTime();
+            let averageTime = (endTime - startTime) * 1000 / HTTP_COUNT;
             hilog.info(DOMAIN, TAG, " interceptors averageTime: " + averageTime + ' μs');
-            expect(res.data === 'hello world')
-              .assertTrue()
-            done()
+            expect(res.status === 200 && res.data === 'hello world')
+              .assertTrue();
+            done();
             axios.interceptors.request.eject(myRequestInterceptor);
             axios.interceptors.response.eject(myResponseInterceptor);
           }
-        }).catch((err:Error) => {
-          expect(err.message).assertEqual('Request body larger than maxBodyLength limit')
-          done()
+        }).catch((err: Error) => {
+          expect(err.message).assertEqual('Request body larger than maxBodyLength limit');
+          done();
         })
       }
-      configUrlTest(0)
+      configUrlTest(0);
     })
 
   })

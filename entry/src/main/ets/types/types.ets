@@ -57,12 +57,6 @@ export interface NormalResultModel {
   totalPage: number
 }
 
-export interface PostDataModel {
-  pageNum: number,
-  pageSize: number,
-  newDate: number
-}
-
 export interface DownLoadResultModel {
   data: string
 }
@@ -79,25 +73,6 @@ export interface Log {
   DOMAIN: number,
 }
 
-export interface Xts_config {
-  path_oneWayAuth: string,
-  path_mutualAuth_noPsw: string,
-  path_mutualAuth_hasPsw: string,
-  path_certificate_pin: string,
-  defaultUrl: string,
-  path: string,
-  getUrl: string,
-  postUrl: string,
-  downloadUrl: string,
-  uploadUrl: string,
-  url: string,
-  baseURL: string,
-  host: string,
-  proxyHttps: string,
-  proxyHttp: string,
-  psw: string
-}
-
 export interface Demo_config {
   baseUrl: string,
   getUrl: string,
@@ -106,9 +81,15 @@ export interface Demo_config {
   deleteUrl: string,
   downloadUrl: string,
   uploadUrl: string,
+  certificate_pin: string,
+  clientCert_oneWayAuth: string,
   clientCert_noPsw: string,
   clientCert_hasPsw: string,
-  proxyUrl: string,
+  proxyHttps: string,
+  proxyHttp: string,
   host: string,
+  port: number,
   psw: string,
 }
+
+// DEMO_CONFIG

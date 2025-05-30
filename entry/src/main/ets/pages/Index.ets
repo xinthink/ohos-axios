@@ -57,9 +57,10 @@ struct Index {
   uploadUrl: string = DEMO_CONFIG.uploadUrl;
   clientCert_noPsw: string = DEMO_CONFIG.clientCert_noPsw;
   clientCert_hasPsw: string = DEMO_CONFIG.clientCert_hasPsw;
-  proxyUrl: string = DEMO_CONFIG.proxyUrl;
+  proxyUrl: string = DEMO_CONFIG.proxyHttps;
   psw: string = DEMO_CONFIG.psw;
   host: string = DEMO_CONFIG.host;
+  port: number = DEMO_CONFIG.port;
   controller: TextInputController = new TextInputController()
 
   build() {
@@ -818,7 +819,7 @@ struct Index {
       method: 'get',
       proxy: {
         host: this.host,
-        port: 8005,
+        port: this.port,
         exclusionList: []
       },
       connectTimeout: this.connectTimeout,

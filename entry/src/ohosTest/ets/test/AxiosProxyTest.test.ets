@@ -14,50 +14,60 @@
  */
 
 import hilog from '@ohos.hilog';
-import { describe, it, expect } from '@ohos/hypium'
+import { describe, it, expect } from '@ohos/hypium';
 import axios,{ AxiosError, AxiosResponse} from '@ohos/axios';
-import { LOG, XTS_CONFIG } from '../../../main/ets/common/Common'
+import { LOG, DEMO_CONFIG as XTS_CONFIG } from '../../../main/ets/common/Common';
+import { isSuccess } from '../utils/utils';
 
 export default function AxiosProxyTest() {
   describe('AxiosProxyTest', () => {
     const TAG = LOG.TAG;
     const DOMAIN = LOG.DOMAIN;
+    const proxyHttps = XTS_CONFIG.proxyHttps;
+    const proxyHttp = XTS_CONFIG.proxyHttp;
+    const host = XTS_CONFIG.host;
 
     it('proxy', 0, async (done: Function) => {
       let startTime = new Date().getTime()
         axios({
-          url: XTS_CONFIG.proxyHttps,
+          url: proxyHttps,
           method: 'get',
           proxy:{
-            host: XTS_CONFIG.host,
+            host: host,
             port: 8005,
             exclusionList: []
           }
         }).then((res: AxiosResponse) => {
-          let endTime = new Date().getTime()
-          let averageTime = (endTime - startTime) * 1000
+          let endTime = new Date().getTime();
+          let averageTime = (endTime - startTime) * 1000;
           hilog.info(DOMAIN, TAG, " proxy averageTime: " + averageTime + ' μs');
-          expect(res.status === 200).assertTrue()
-          done()
+          expect(isSuccess(res)).assertTrue();
+          done();
+        }).catch(() => {
+          expect().assertFail();
+          done();
         })
     })
 
     it('proxy_http', 1, async (done: Function) => {
       let startTime = new Date().getTime()
       axios({
-        url: XTS_CONFIG.proxyHttp,
+        url: proxyHttp,
         method: 'get',
         proxy:{
-          host: XTS_CONFIG.host,
+          host: host,
           port: 8005,
           exclusionList: []
         }
       }).then((res: AxiosResponse) => {
-        let endTime = new Date().getTime()
-        let averageTime = (endTime - startTime) * 1000
+        let endTime = new Date().getTime();
+        let averageTime = (endTime - startTime) * 1000;
         hilog.info(DOMAIN, TAG, " proxy_http averageTime: " + averageTime + ' μs');
-        expect(res.status === 200).assertTrue()
-        done()
+        expect(isSuccess(res)).assertTrue();
+        done();
+      }).catch(() => {
+        expect().assertFail();
+        done();
       })
     })
   })

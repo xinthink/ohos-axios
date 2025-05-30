@@ -13,106 +13,114 @@
  * all copies or substantial portions of the Software.
  */
 import hilog from '@ohos.hilog';
-import { describe, beforeAll, it, expect } from '@ohos/hypium'
+import { describe, beforeAll, it, expect } from '@ohos/hypium';
 import axios from '@ohos/axios';
-import { AxiosRequestConfig, AxiosResponse } from '@ohos/axios'
-import { NormalResultModel, PostDataModel } from '../../../main/ets/types/types'
-import { LOG, XTS_CONFIG } from '../../../main/ets/common/Common'
+import { AxiosRequestConfig, AxiosResponse } from '@ohos/axios';
+import { NormalResultModel, IdModel } from '../../../main/ets/types/types';
+import { LOG, DEMO_CONFIG as XTS_CONFIG } from '../../../main/ets/common/Common';
 
 export default function AxiosResponseTest() {
   let config: AxiosRequestConfig;
 
   describe('AxiosResponseTest', () => {
-    const HTTP_COUNT = 2 //循环测试：测试http接口性能
-    const TAG = LOG.TAG
-    const DOMAIN = LOG.DOMAIN
-
+    const HTTP_COUNT = 2; //循环测试：测试http接口性能
+    const TAG = LOG.TAG;
+    const DOMAIN = LOG.DOMAIN;
+    const baseUrl = XTS_CONFIG.baseUrl;
+    const postUrl = XTS_CONFIG.postUrl;
     beforeAll(() => {
       config = {
-        url: XTS_CONFIG.url,
+        url: postUrl,
         method: 'post',
-        baseURL:  XTS_CONFIG.baseURL,
+        baseURL:  baseUrl,
         headers: {
           "Content-Type": "application/json"
         },
         data: {
-          newDate: 1,
-          pageNum: 1,
-          pageSize: 9
+          id: 590
         },
         timeout: 5000,
       }
     })
 
     it('responseType_ARRAY_BUFFER', 1, async (done: Function) => {
-      let startTime = new Date().getTime()
-      let options: AxiosRequestConfig = JSON.parse(JSON.stringify(config))
-      options.responseType = 'ARRAY_BUFFER'
-      let res: AxiosResponse = await axios<NormalResultModel, AxiosResponse<NormalResultModel>, PostDataModel>(options)
+      let startTime = new Date().getTime();
+      let options: AxiosRequestConfig = JSON.parse(JSON.stringify(config));
+      options.responseType = 'ARRAY_BUFFER';
+      let res: AxiosResponse = await axios<NormalResultModel, AxiosResponse<NormalResultModel>, IdModel>(options);
 
-      let endTime = new Date().getTime()
-      let averageTime = (endTime - startTime) / HTTP_COUNT
+      let endTime = new Date().getTime();
+      let averageTime = (endTime - startTime) / HTTP_COUNT;
       hilog.info(DOMAIN, TAG, " responseType_ARRAY_BUFFER averageTime: " + averageTime + ' μs');
       hilog.info(DOMAIN, TAG, " responseType_ARRAY_BUFFER averageTime: " + JSON.stringify(res.status));
       expect(res && res.data && (res.data instanceof ArrayBuffer))
-        .assertTrue()
+        .assertTrue();
       expect(res && res.data && (typeof (res.data) === 'object') && !(res.data instanceof ArrayBuffer))
-        .assertFalse()
+        .assertFalse();
       expect(res && res.data && (typeof (res.data) === 'string'))
-        .assertFalse()
-      done()
+        .assertFalse();
+      done();
     })
 
     it('responseType_string', 2, async (done: Function) => {
-      let startTime = new Date().getTime()
-      let options: AxiosRequestConfig = JSON.parse(JSON.stringify(config))
-      options.responseType = 'STRING'
-      axios<NormalResultModel, AxiosResponse<NormalResultModel>, PostDataModel>(options).then((res: AxiosResponse<NormalResultModel>) => {
-        let endTime = new Date().getTime()
-        let averageTime = (endTime - startTime) / HTTP_COUNT
+      let startTime = new Date().getTime();
+      let options: AxiosRequestConfig = JSON.parse(JSON.stringify(config));
+      options.responseType = 'STRING';
+      axios<NormalResultModel, AxiosResponse<NormalResultModel>, IdModel>(options).then((res: AxiosResponse<NormalResultModel>) => {
+        let endTime = new Date().getTime();
+        let averageTime = (endTime - startTime) / HTTP_COUNT;
         hilog.info(DOMAIN, TAG, " responseType_string averageTime: " + averageTime + ' μs');
         hilog.info(DOMAIN, TAG, " responseType_string averageTime: " + JSON.stringify(res.status));
         expect(res && res.data && (res.data instanceof ArrayBuffer))
-          .assertFalse()
+          .assertFalse();
         expect(res && res.data && (typeof (res.data) === 'object') && !(res.data instanceof ArrayBuffer))
-          .assertFalse()
+          .assertFalse();
         expect(res && res.data && (typeof (res.data) === 'string'))
-          .assertTrue()
-        done()
+          .assertTrue();
+        done();
+      }).catch(() => {
+        expect().assertFail();
+        done();
       })
     })
 
 
     it('responseType_OBJECT', 3, async (done: Function) => {
-      let startTime = new Date().getTime()
-      let options: AxiosRequestConfig = JSON.parse(JSON.stringify(config))
-      options.responseType = 'OBJECT'
-      axios<NormalResultModel, AxiosResponse<NormalResultModel>, PostDataModel>(options).then((res: AxiosResponse<NormalResultModel>) => {
-        let endTime = new Date().getTime()
-        let averageTime = (endTime - startTime) / HTTP_COUNT
+      let startTime = new Date().getTime();
+      let options: AxiosRequestConfig = JSON.parse(JSON.stringify(config));
+      options.responseType = 'OBJECT';
+      axios<NormalResultModel, AxiosResponse<NormalResultModel>, IdModel>(options).then((res: AxiosResponse<NormalResultModel>) => {
+        let endTime = new Date().getTime();
+        let averageTime = (endTime - startTime) / HTTP_COUNT;
         hilog.info(DOMAIN, TAG, " responseType_OBJECT averageTime: " + averageTime + ' μs');
         hilog.info(DOMAIN, TAG, " responseType_OBJECT averageTime: " + JSON.stringify(res.status));
         expect(res.data instanceof ArrayBuffer)
-          .assertFalse()
+          .assertFalse();
         expect(res && res.data && (typeof (res.data) === 'object') && !(res.data instanceof ArrayBuffer))
-          .assertTrue()
+          .assertTrue();
         expect(res && res.data && (typeof (res.data) === 'string'))
-          .assertFalse()
-        done()
+          .assertFalse();
+        done();
+      }).catch(() => {
+        expect().assertFail();
+        done();
       })
     })
 
     // 返回值里含有PerformanceTiming
     it('response_PerformanceTiming', 4, async (done: Function) => {
-      let options: AxiosRequestConfig = JSON.parse(JSON.stringify(config))
-      options.responseType = 'OBJECT'
-      axios<NormalResultModel, AxiosResponse<NormalResultModel>, PostDataModel>(options).then((res: AxiosResponse<NormalResultModel>) => {
+      let options: AxiosRequestConfig = JSON.parse(JSON.stringify(config));
+      options.responseType = 'OBJECT';
+      axios<NormalResultModel, AxiosResponse<NormalResultModel>, IdModel>(options).then((res: AxiosResponse<NormalResultModel>) => {
         hilog.info(DOMAIN, TAG, " responseType_OBJECT averageTime: " + JSON.stringify(res.status));
         expect(res && (typeof (res.performanceTiming) === 'object'))
-          .assertTrue()
-        done()
+          .assertTrue();
+        done();
+      }).catch(() => {
+        expect().assertFail();
+        done();
       })
     })
-
   })
+
 }

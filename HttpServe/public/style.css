@@ -125,7 +125,17 @@ body {
 
 .file-icon.yellow {
     background-color: #ede9fe;
-    color: yellow;
+    color: #8b5cf6;
+}
+
+.file-icon.coral {
+    background-color: #ff7f504d;
+    color: coral;
+}
+
+.file-icon.crimson {
+    background-color: #ed143d61;
+    color: crimson;
 }
 
 /* .file-icon.gray { background-color: #ede9fe; color: #4e5969; } */

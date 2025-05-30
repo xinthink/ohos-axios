@@ -130,13 +130,17 @@
                 jpg: 'blue',
                 jpeg: 'blue',
                 png: 'orange',
-                docx: 'green',
+                doc: 'crimson',
+                docx: 'crimson',
+                xls: 'green',
                 xlsx: 'green',
+                ppt: 'orange',
                 pptx: 'orange',
                 txt: 'gray',
                 fig: 'purple',
                 zip: 'yellow',
-                default: 'gray'
+                default: 'gray',
+                md: 'coral'
             };
 
             return colorMap[fileType] || colorMap.default;
@@ -150,7 +154,7 @@
                 res.data.forEach((element, index) => {
                 innerHtml += ` <tr class="hover-scale">
                                     <td style="width: 60px">${index + 1}</td>
-                                    <td>
+                                    <td style="max-width: 400px">
                                         <div class="file-info">
                                             <div class="file-icon ${getFileColor(element.name)}">
                                                 <i class="fa fa-file-${getFileIcon(element.name)}"></i>
@@ -186,7 +190,7 @@
 
     // 删除文件 
     function deleteFile(name) {
-        axios.get('http://localhost:4000/tpc/deleteFile?path=' + name)
+        axios.get('/tpc/deleteFile?path=' + name)
             .then(res => {
                 getList();
             })
@@ -213,7 +217,7 @@
         if (!files) {
             return;
         }
-        let text = `已选择`;
+        let text = `已选择：`;
         for (let i = 0; i < files.length; i++) {
             text += `${files[i].name}、`;
         }
@@ -233,10 +237,7 @@
              formData.append('file', files[i]);
         }
         let url = '/tpc/upload';
-        if (files.length >= 2) {
-            url = '/tpc/uploadMul';
-        }
-         axios.post(url, formData, {
+        axios.post(url, formData, {
             headers: { 'Content-Type': 'multipart/form-data' }
         })
         .then(res => {

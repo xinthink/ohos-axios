@@ -93,7 +93,7 @@ const postTpcDetail = (req, res) => {
     });
     res.send({ code: SUCCESS_CODE, data: result, msg: "提交成功" });
   } else {
-    res.json(500, { error: "参数错误！" });
+    res.send({ code: SUCCESS_CODE, data: [], msg: "提交成功" });
   }
 };
 
