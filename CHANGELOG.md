@@ -1,4 +1,7 @@
 # Changelog
+## [v2.2.7-rc.0] 2025.06
+- Support remoteValidation to configure the use of system CA or skip verification of remote server CA
+
 ## [v2.2.6] 2025.04
 - Fixed file defects caused by the dataend callback
 

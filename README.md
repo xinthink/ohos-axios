@@ -298,6 +298,9 @@ The following are the available **config** options for making requests. Only **u
         keyPath: '',   // Path to the certificate key.
         keyPasswd: ''  // Passphrase of the certificate.
     }
+    
+    // This field is supported since API version 18, configure RemoteValidation to use the system CA or skip CA verification.
+    remoteValidation: 'system', // Options include 'system' and 'skip'. system: means to use the system CA to configure the verification; skip: skip verifying the remote server CA; if this field is not set, the system CA will be used to verify the identity of the remote server.
 
     // Priority. The value range is [1,1000]. The default value is 1. A larger value indicates a higher priority.
     priority: 1,
@@ -509,6 +512,21 @@ After **responseType** is set, the data in **response.data** is of the specified
         keyPath: '', // Path of the client certificate key
         keyPasswd:'' // Passphrase of the certificate
       }
+  }).then((res: AxiosResponse) => {
+    // 
+  }).catch((err: AxiosError) => {
+    //
+  })
+```
+
+
+### configure RemoteValidation to use the system CA or skip CA verification <sup>18+</sup>
+
+```javascript
+  axios<infoModel, AxiosResponse<infoModel>, null>({
+    url: 'https://www.xxx.com/xx',
+    method: 'post',
+    remoteValidation: 'skip', // or 'system'
   }).then((res: AxiosResponse) => {
     // 
   }).catch((err: AxiosError) => {
@@ -745,7 +763,7 @@ DevEco Studio: 4.1 Canary2(4.1.3.325), SDK: API11(4.1.0.36)
 
 > **NOTE**
 >
-> The certificate-based bidirectional authentication and certificate pinning features are available only in API version 11. Other features are available since API version 9.
+> The certificate-based bidirectional authentication(clientCert) and certificate pinning features are available only in API version 11+, configure RemoteValidation(RemoteValidation) are available only in API version 18+, Other features are available since API version 9.
 
 ## Directory Structure
 ```javascript

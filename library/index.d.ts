@@ -362,7 +362,10 @@ export interface AxiosRequestConfig<D = any> {
   eventListener?: any;
   async?: boolean;
   cache?: any;
+  remoteValidation?: RemoteValidation;
 }
+
+type RemoteValidation = 'system' | 'skip';
 
 interface X509TrustManager {
   checkClientTrusted(data: certFramework.X509Cert): void;
