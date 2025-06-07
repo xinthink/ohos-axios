@@ -19,16 +19,41 @@ import axios, {
   InternalAxiosRequestConfig,
   AxiosRequestConfig
 } from '@ohos/axios'
-import { FormData } from '@ohos/axios'
+import { FormData } from '@ohos/axios';
 import fs from '@ohos.file.fs';
-import { IdModel, InfoModel, UploadModel } from '../types/types'
-import { DEMO_CONFIG, LOG } from '../common/Common'
-import { writeFile, readFile } from '../common/fileFs'
+import { IdModel, InfoModel, UploadModel } from '../types/types';
+import { DEMO_CONFIG, LOG } from '../common/Common';
+import { writeFile, readFile, copyToSandBox } from '../common/fileFs';
 
 axios.defaults.headers['authorization'] = 'customer-auto'
 axios.defaults.baseURL = DEMO_CONFIG.baseUrl
 
 const TAG = LOG.TAG
+
+@Extend(TextInput)
+function textInputStyle() {
+  .placeholderColor(Color.Grey)
+  .placeholderFont({ size: 14, weight: 400 })
+  .caretColor(Color.Blue)
+  .width("100%")
+  .height(40)
+  .fontSize(14)
+  .fontColor(Color.Black)
+}
+
+@Extend(Text)
+function titleTextStyle() {
+  .fontSize(18)
+  .fontWeight(FontWeight.Bold)
+  .margin({ bottom: 10 })
+}
+@Extend(Text)
+function contentTextStyle() {
+  .width('90%')
+  .fontSize(16)
+  .fontWeight(700)
+  .fontColor('#000000')
+}
 
 @Entry
 @Component
@@ -57,225 +82,164 @@ struct Index {
   uploadUrl: string = DEMO_CONFIG.uploadUrl;
   clientCert_noPsw: string = DEMO_CONFIG.clientCert_noPsw;
   clientCert_hasPsw: string = DEMO_CONFIG.clientCert_hasPsw;
+  clientCert_oneWayAuth: string = DEMO_CONFIG.clientCert_oneWayAuth;
   proxyUrl: string = DEMO_CONFIG.proxyHttps;
   psw: string = DEMO_CONFIG.psw;
   host: string = DEMO_CONFIG.host;
   port: number = DEMO_CONFIG.port;
   controller: TextInputController = new TextInputController()
 
+  @Styles
+  ButtonStyle() {
+    .width(100)
+    .margin({
+      bottom: 10,
+      right: 10
+    })
+  }
+
   build() {
     Scroll(this.scroller) {
       Column() {
-        //axios标题
-        Text('axios')
-          .fontSize(28)
-          .fontWeight(700)
-          .fontColor('#000000')
-          .margin({ top: 20, bottom: 25 })
 
         //请求按钮
         Flex({ direction: FlexDirection.Row, alignItems: ItemAlign.Start, wrap: FlexWrap.Wrap }) {
-          Button('Creat')
-            .width(100)
-            .margin({
-              bottom: 10,
-              right: 10
-            }).onClick((e) => {
+          Button('Creat').ButtonStyle().onClick((e) => {
             this.creat()
           })
-          Button('Request')
-            .width(100)
-            .margin({
-              bottom: 10,
-              right: 10
-            }).onClick((e) => {
+          Button('Request').ButtonStyle().onClick((e) => {
             this.request()
           })
-          Button('Get')
-            .width(100)
-            .margin({
-              bottom: 10,
-              right: 10
-            }).onClick((e) => {
+          Button('Get').ButtonStyle().onClick((e) => {
             this.get()
           })
 
-          Button('Post').width(100).margin({
-            bottom: 10,
-            right: 10
-          }).onClick((e) => {
+          Button('Post').ButtonStyle().onClick((e) => {
             this.post()
           })
-          Button('Put').width(100).margin({
-            bottom: 10,
-            right: 10
-          }).onClick((e) => {
+          Button('Put').ButtonStyle().onClick((e) => {
             this.put()
           })
-          Button('Delete').width(100).margin({
-            bottom: 10,
-            right: 10
-          }).onClick((e) => {
+          Button('Delete').ButtonStyle().onClick((e) => {
             this.delete()
           })
 
-          Button($r("app.string.Index_interceptors")).width(100).margin({
-            bottom: 10,
-            right: 10
-          }).onClick((e) => {
+          Button($r("app.string.Index_interceptors")).ButtonStyle().onClick((e) => {
             this.interceptors()
           })
 
-          Button($r("app.string.Index_defaults")).width(100).margin({
-            bottom: 10,
-            right: 10
-          }).onClick((e) => {
+          Button($r("app.string.Index_defaults")).ButtonStyle().onClick((e) => {
             this.defaultSetting()
           })
 
-          Button($r("app.string.Index_download")).width(100).margin({
-            bottom: 10,
-            right: 10
-          }).onClick((e) => {
+          Button($r("app.string.Index_download")).ButtonStyle().onClick((e) => {
             this.download()
           })
 
-          Button($r("app.string.Index_upload")).width(100).margin({
-            bottom: 10,
-            right: 10
-          }).onClick((e) => {
+          Button($r("app.string.Index_upload")).ButtonStyle().onClick((e) => {
             this.upload()
           })
 
-          Button($r("app.string.Index_authenticate_no_password")).width(100).margin({
-            bottom: 10,
-            right: 10
-          }).onClick((e) => {
+          Button($r("app.string.Index_authenticate_no_password")).ButtonStyle().onClick((e) => {
             this.settingClientCert()
           })
 
-          Button($r("app.string.Index_authenticate")).width(100).margin({
-            bottom: 10,
-            right: 10
-          }).onClick((e) => {
+          Button($r("app.string.Index_authenticate")).ButtonStyle().onClick((e) => {
             this.settingClientCert_psw()
           })
 
-          Button($r("app.string.Index_response_type")).width(100).margin({
-            bottom: 10,
-            right: 10
-          }).onClick((e) => {
+          Button($r("app.string.Index_response_type")).ButtonStyle().onClick((e) => {
             this.settingResponseType()
           })
 
-          Button($r("app.string.Index_proxy")).width(100).margin({
-            bottom: 10,
-            right: 10
-          }).onClick((e) => {
+          Button($r("app.string.Index_proxy")).ButtonStyle().onClick((e) => {
             this.settingProxy()
           })
-        }
 
-        //请求connectTimeout
-        Column() {
-          Text('connectTimeout')
-            .fontSize(18)
-            .fontWeight(FontWeight.Bold)
-            .margin({ bottom: 10 })
-          TextInput({
-            text: String(this.connectTimeout),
-            placeholder: 'input your connectTimeout',
-            controller: this.controller
+          Button($r("app.string.Index_remoteValidation")).ButtonStyle().onClick((e) => {
+            this.settingRemoteValidation()
           })
-            .placeholderColor(Color.Grey)
-            .placeholderFont({ size: 14, weight: 400 })
-            .caretColor(Color.Blue)
-            .width(400)
-            .height(40)
-            .fontSize(14)
-            .fontColor(Color.Black)
-            .onChange((value: string) => {
-              this.connectTimeout = Number(value) ? Number(value) : 0
-            })
         }
-        .margin({ top: 10, bottom: 20 })
-        .alignItems(HorizontalAlign.Start)
 
-        //请求readTimeout
-        Column() {
-          Text('readTimeout')
-            .fontSize(18)
-            .fontWeight(FontWeight.Bold)
-            .margin({ bottom: 10 })
-          TextInput({
-            text: String(this.readTimeout),
-            placeholder: 'input your readTimeout',
-            controller: this.controller
-          })
-            .placeholderColor(Color.Grey)
-            .placeholderFont({ size: 14, weight: 400 })
-            .caretColor(Color.Blue)
-            .width(400)
-            .height(40)
-            .fontSize(14)
-            .fontColor(Color.Black)
-            .onChange((value: string) => {
-              this.readTimeout = Number(value) ? Number(value) : 0
+        Row() {
+          //请求connectTimeout
+          Column() {
+            Text('connectTimeout')
+              .titleTextStyle()
+            TextInput({
+              text: String(this.connectTimeout),
+              placeholder: 'input your connectTimeout',
+              controller: this.controller
             })
-        }
-        .margin({ top: 10, bottom: 20 })
-        .alignItems(HorizontalAlign.Start)
+              .textInputStyle()
+              .onChange((value: string) => {
+                this.connectTimeout = Number(value) ? Number(value) : 0
+              })
+          }
+          .width("50%")
+          .margin({ top: 10, bottom: 20 })
+          .alignItems(HorizontalAlign.Start)
 
-        //请求maxBodyLength
-        Column() {
-          Text('maxBodyLength')
-            .fontSize(18)
-            .fontWeight(FontWeight.Bold)
-            .margin({ bottom: 10 })
-          TextInput({
-            text: String(this.maxBodyLength),
-            placeholder: 'input your maxBodyLength',
-            controller: this.controller
-          })
-            .placeholderColor(Color.Grey)
-            .placeholderFont({ size: 14, weight: 400 })
-            .caretColor(Color.Blue)
-            .width(400)
-            .height(40)
-            .fontSize(14)
-            .fontColor(Color.Black)
-            .onChange((value: string) => {
-              this.maxBodyLength = Number(value) ? Number(value) : -1;
+          //请求readTimeout
+          Column() {
+            Text('readTimeout')
+              .titleTextStyle()
+            TextInput({
+              text: String(this.readTimeout),
+              placeholder: 'input your readTimeout',
+              controller: this.controller
             })
+              .textInputStyle()
+              .onChange((value: string) => {
+                this.readTimeout = Number(value) ? Number(value) : 0
+              })
+          }
+          .width("50%")
+          .margin({ top: 10, bottom: 20 })
+          .alignItems(HorizontalAlign.Start)
         }
-        .margin({ top: 10, bottom: 20 })
-        .alignItems(HorizontalAlign.Start)
+        .width("100%")
+        .justifyContent(FlexAlign.SpaceBetween)
 
-        //请求maxContentLength
-        Column() {
-          Text('MaxContentLength')
-            .fontSize(18)
-            .fontWeight(FontWeight.Bold)
-            .margin({ bottom: 10 })
-          TextInput({
-            text: String(this.maxContentLength),
-            placeholder: 'input your maxContentLength',
-            controller: this.controller
-          })
-            .placeholderColor(Color.Grey)
-            .placeholderFont({ size: 14, weight: 400 })
-            .caretColor(Color.Blue)
-            .width(400)
-            .height(40)
-            .fontSize(14)
-            .fontColor(Color.Black)
-            .onChange((value: string) => {
-              this.maxContentLength = Number(value) ? Number(value) : -1;
-            })
-        }
-        .margin({ top: 10, bottom: 20 })
-        .alignItems(HorizontalAlign.Start)
+         Row() {
+           //请求maxBodyLength
+           Column() {
+             Text('maxBodyLength')
+               .titleTextStyle()
+             TextInput({
+               text: String(this.maxBodyLength),
+               placeholder: 'input your maxBodyLength',
+               controller: this.controller
+             })
+               .textInputStyle()
+               .onChange((value: string) => {
+                 this.maxBodyLength = Number(value) ? Number(value) : -1;
+               })
+           }
+           .width("50%")
+           .margin({ top: 10, bottom: 20 })
+           .alignItems(HorizontalAlign.Start)
 
+           //请求maxContentLength
+           Column() {
+             Text('MaxContentLength')
+               .titleTextStyle()
+             TextInput({
+               text: String(this.maxContentLength),
+               placeholder: 'input your maxContentLength',
+               controller: this.controller
+             })
+               .textInputStyle()
+               .onChange((value: string) => {
+                 this.maxContentLength = Number(value) ? Number(value) : -1;
+               })
+           }
+           .width("50%")
+           .margin({ top: 10, bottom: 20 })
+           .alignItems(HorizontalAlign.Start)
+         }
+         .width("100%")
+         .justifyContent(FlexAlign.SpaceBetween)
 
         //请求地址
         Column() {
@@ -299,9 +263,7 @@ struct Index {
         //请求结果
         Column() {
           Text("Request Result")
-            .fontSize(18)
-            .fontWeight(FontWeight.Bold)
-            .margin({ bottom: 10 })
+            .titleTextStyle()
             .textAlign(TextAlign.Start)
 
           //进度条
@@ -322,35 +284,17 @@ struct Index {
           // 展示请求内容
           Flex({ direction: FlexDirection.Column, alignItems: ItemAlign.Start, }) {
             Text("Request start time: " + this.startTime)
-              .width('100%')
-              .fontSize(16)
-              .fontWeight(700)
-              .fontColor('#000000')
+              .contentTextStyle()
             Text("Request end time: " + this.endTime)
-              .width('100%')
-              .fontSize(16)
-              .fontWeight(700)
-              .fontColor('#000000')
+              .contentTextStyle()
             Text("Request response time:  " + (this.endTime - this.startTime))
-              .width('100%')
-              .fontSize(16)
-              .fontWeight(700)
-              .fontColor('#000000')
+              .contentTextStyle()
             Text("Status: " + this.status)
-              .width('100%')
-              .fontSize(16)
-              .fontWeight(700)
-              .fontColor('#000000')
+              .contentTextStyle()
             Text("performanceTiming: " + this.performanceTiming)
-              .width('100%')
-              .fontSize(16)
-              .fontWeight(700)
-              .fontColor('#000000')
+              .contentTextStyle()
             Text("Data: " + this.message)
-              .width('100%')
-              .fontSize(16)
-              .fontWeight(700)
-              .fontColor('#000000')
+              .contentTextStyle()
           }
           .width('100%')
           .padding({ top: 20, bottom: 20, right: 15, left: 10 })
@@ -369,7 +313,7 @@ struct Index {
     }
     .scrollable(ScrollDirection.Vertical) // 滚动方向纵向
     .scrollBar(BarState.On) // 滚动条常驻显示
-    .margin({ left: 10, right: 10 })
+    .margin(10)
   }
 
   // Creat请求
@@ -670,33 +614,11 @@ struct Index {
     this.showUrl = this.clientCert_noPsw
     this.startTime = new Date().getTime();
 
-    let path_ca = ''; // 根证书路径
-    let path_client = ''; // 客户端证书路径
-    let path_key = ''; // 客户端密码路径
-
     // 获取根证书、客户端证书、客户端密码沙箱路径
-    try {
-      let context: Context = getContext(this);
-      let ca: Uint8Array = context.resourceManager.getRawFileContentSync("mutualAuth_noPsw/ca.crt");
-      let client: Uint8Array = context.resourceManager.getRawFileContentSync("mutualAuth_noPsw/p12/client.p12");
-      let key: Uint8Array = context.resourceManager.getRawFileContentSync("mutualAuth_noPsw/p12/client.key");
-      let cacheDir: string = context.cacheDir;
-
-      if (ca != null) {
-        path_ca = cacheDir + "/ca.crt";
-        writeFile(cacheDir, 'ca.crt', ca.buffer)
-      }
-      if (client != null) {
-        path_client = cacheDir + "/client.p12";
-        writeFile(cacheDir, 'client.p12', client.buffer)
-      }
-      if (key != null) {
-        path_key = cacheDir + "/client.key";
-        writeFile(cacheDir, 'client.key', key.buffer)
-      }
-    } catch (err) {
-      console.info(TAG, JSON.stringify(err));
-    }
+    let context: Context = getContext(this);
+    let path_ca: string = copyToSandBox("mutualAuth_noPsw/ca.crt", "ca.crt", context); // 根证书路径
+    let path_client: string = copyToSandBox("mutualAuth_noPsw/p12/client.p12", "client.p12", context); // 客户端证书路径
+    let path_key: string = copyToSandBox("mutualAuth_noPsw/pem/client.key", "client.key", context); // 客户端密码路径
 
     axios<InfoModel, AxiosResponse<InfoModel>, null>({
       url: this.clientCert_noPsw,
@@ -728,33 +650,11 @@ struct Index {
     this.showUrl = this.clientCert_hasPsw
     this.startTime = new Date().getTime();
 
-    let path_ca = ''; // 根证书路径
-    let path_client = ''; // 客户端证书路径
-    let path_key = ''; // 客户端密码路径
-
     // 获取根证书、客户端证书、客户端密码沙箱路径
-    try {
-      let context: Context = getContext(this);
-      let ca: Uint8Array = context.resourceManager.getRawFileContentSync("mutualAuth_hasPsw/ca.crt");
-      let client: Uint8Array = context.resourceManager.getRawFileContentSync("mutualAuth_hasPsw/pem/client.crt");
-      let key: Uint8Array = context.resourceManager.getRawFileContentSync("mutualAuth_hasPsw/pem/client.key");
-      let cacheDir: string = context.cacheDir;
-
-      if (ca != null) {
-        path_ca = cacheDir + "/ca.crt";
-        writeFile(cacheDir, 'ca.crt', ca.buffer)
-      }
-      if (client != null) {
-        path_client = cacheDir + "/client.crt";
-        writeFile(cacheDir, 'client.crt', client.buffer)
-      }
-      if (key != null) {
-        path_key = cacheDir + "/client.key";
-        writeFile(cacheDir, 'client.key', key.buffer)
-      }
-    } catch (err) {
-      console.info(TAG, JSON.stringify(err));
-    }
+    let context: Context = getContext(this);
+    let path_ca: string = copyToSandBox("mutualAuth_hasPsw/ca.crt", "ca.crt", context); // 根证书路径
+    let path_client: string = copyToSandBox("mutualAuth_hasPsw/pem/client.crt", "client.crt", context); // 客户端证书路径
+    let path_key: string = copyToSandBox("mutualAuth_hasPsw/pem/client.key", "client.key", context); // 客户端密码路径
 
     axios<InfoModel, AxiosResponse<InfoModel>, null>({
       url: this.clientCert_hasPsw,
@@ -827,6 +727,31 @@ struct Index {
       maxBodyLength: this.maxBodyLength,
       maxContentLength: this.maxContentLength
     }).then((res: AxiosResponse) => {
+      this.status = res ? res.status : '';
+      this.message = res ? JSON.stringify(res.data) : '';
+      this.endTime = new Date().getTime();
+    }).catch((err: AxiosError) => {
+      this.status = '';
+      this.message = err.message;
+      this.endTime = new Date().getTime();
+    })
+  }
+
+  // 设置 RemoteValidation
+  settingRemoteValidation(){
+    this.clear()
+    this.showUrl = this.clientCert_hasPsw
+    this.startTime = new Date().getTime();
+
+    axios<InfoModel, AxiosResponse<InfoModel>, null>({
+      url: this.clientCert_oneWayAuth,
+      method: 'get',
+      remoteValidation: 'skip',
+      connectTimeout: this.connectTimeout,
+      readTimeout: this.readTimeout,
+      maxBodyLength: this.maxBodyLength,
+      maxContentLength: this.maxContentLength
+    }).then((res: AxiosResponse<InfoModel>) => {
       this.status = res ? res.status : '';
       this.message = res ? JSON.stringify(res.data) : '';
       this.endTime = new Date().getTime();

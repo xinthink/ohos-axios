@@ -55,6 +55,10 @@
     {
       "name": "Index_clear",
       "value": "清空输入框内容"
+    },
+    {
+      "name": "Index_remoteValidation",
+      "value": "跳过验证远程服务器CA"
     }
   ]
 }

@@ -191,20 +191,8 @@ const setOptions = (config, handle) => {
     }
     // 设置responseType
     if (!utils.isUndefined(config.responseType)) {
-        let responseType = config.responseType.toUpperCase()
-        switch (responseType) {
-            case 'STRING':
-                options.expectDataType = 0
-                break;
-            case 'OBJECT':
-                options.expectDataType = 1
-                break;
-            case 'ARRAY_BUFFER':
-                options.expectDataType = 2
-                break;
-        }
+        options.expectDataType = _getResponseType(config.responseType);
     }
-
     // 设置优先级
     if (utils.isNumber(config.priority)) {
         options.priority = config.priority;
@@ -228,7 +216,24 @@ const setOptions = (config, handle) => {
     if (!utils.isUndefined(config.proxy)) {
         options.usingProxy = config.proxy;
     }
+    // 设置验证远程服务器CA
+    if (!utils.isUndefined(config.remoteValidation)) {
+        options.remoteValidation = config.remoteValidation;
+    }
     return options;
 }
+
+const _getResponseType = (responseType) => {
+    switch (responseType.toUpperCase()) {
+        case 'STRING':
+            return 0;
+        case 'OBJECT':
+            return 1;
+        case 'ARRAY_BUFFER':
+            return 2;
+        default :
+            return 1;
+    }
+};
 
 export { setHttpConfig, setOptions, judgeMaxContentLength }

@@ -305,6 +305,8 @@ const instance = axios.create({
         keyPath: '',   // 证书私钥路径
         keyPasswd: ''  // 密码短语
     }
+    // 自API 18开始支持该属性。通过RemoteValidation配置使用系统CA或跳过验证远程服务器CA.
+    remoteValidation: 'system', // 选项包括'system'和'skip'。system: 表示使用系统CA配置验证; skip: 跳过验证远程服务器CA;如果未设置此字段，系统CA将用于验证远程服务器的标识。
 
     // 优先级，范围[1,1000]，默认是1，值越大，优先级越高；
     priority: 1,
@@ -517,6 +519,20 @@ instance.interceptors.request.use((config:InternalAxiosRequestConfig)=> {/*...*/
         keyPath: '', //客户端私钥路径
         keyPasswd: '' // 密码
       }
+  }).then((res: AxiosResponse) => {
+    // 
+  }).catch((err: AxiosError) => {
+    //
+  })
+```
+
+### 配置使用系统CA或跳过验证远程服务器CA<sup>18+</sup>
+
+```javascript
+  axios<infoModel, AxiosResponse<infoModel>, null>({
+    url: 'https://www.xxx.com/xx',
+    method: 'post',
+    remoteValidation: 'skip',
   }).then((res: AxiosResponse) => {
     // 
   }).catch((err: AxiosError) => {
@@ -764,7 +780,8 @@ axios.get<string, AxiosResponse<string>, null>('/user/12345')
 在下述版本验证通过：
 DevEco Studio: NEXT Developer Beta1(5.0.3.122), SDK: API12(5.0.0.18)
 
-> 注意：除双向证书验证及证书锁定功能必须使用API11外，其余功能支持API10
+> 注意：<br>
+> 1.除双向证书验证(clientCert)及证书锁定功能必须使用API 11+、配置使用系统CA或跳过验证远程服务器CA(RemoteValidation)必须使用API 18+外，其余功能支持API10<br>
 
 ## FAQ
 - 服务器返回多个cookie，response.header中只能读取首个cookie。<br>

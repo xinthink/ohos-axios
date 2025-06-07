@@ -82,7 +82,30 @@ const readFile = (fullPath:string):ArrayBuffer=>{
     return buf
 }
 
-export { writeFile, deleteFile, readFile }
+
+/**
+ * copy file to sandbox
+ * @param rawfilePath
+ * @param sanboxFilePath
+ * @param context
+ * @returns
+ */
+const copyToSandBox = (rawfilePath: string, sandboxFilePath: string, context: Context) => {
+    try {
+        let cacheDir: string = context.cacheDir;
+        let file: Uint8Array = context.resourceManager.getRawFileContentSync(rawfilePath);
+        if (file != null) {
+            writeFile(cacheDir, sandboxFilePath, file.buffer);
+        }
+        return `${ cacheDir }/${ sandboxFilePath }`;
+    }
+    catch (err) {
+        hilog.error(DOMAIN, TAG, `delete file failed with error message message: ${err.message}, code: ${err.code}`);
+        return ""
+    }
+}
+
+export { writeFile, deleteFile, readFile, copyToSandBox }
 
 
 
