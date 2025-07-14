@@ -23,6 +23,7 @@ import _http from '@ohos.net.http';
 import FormData from '../../env/classes/FormData.js'
 import AxiosError from '../../../lib/core/AxiosError'
 import buildFullPath from '../../../lib/core/buildFullPath';
+import { LogUtil } from '../../LogUtil'
 
 const isXHRAdapterSupported = true
 const part = '/data/storage/';
@@ -32,9 +33,11 @@ export default isXHRAdapterSupported && function (config) {
         const httpConfig = setHttpConfig(config, reject);
         if (config.data && config.data instanceof FormData && (config.method.toUpperCase() === 'POST' || config.method.toUpperCase() === 'PUT')) {
             // 上传
+            LogUtil.info('upload in: %s', config.method.toUpperCase());
             upload(httpConfig, resolve, reject);
         } else if (config.filePath) {
             // 下载。如果文件已存在，则直接返回错误。
+            LogUtil.info('download file : %s', config.filePath);
             try {
                 let path = '';
                 let cacheDir = '';
@@ -54,10 +57,12 @@ export default isXHRAdapterSupported && function (config) {
                     reject(new AxiosError('The file already exist, please delete the file first!', AxiosError.ERR_BAD_OPTION, null, null, null));
                 }
             } catch (err) {
+                LogUtil.error('isXHRAdapterSupported error: %s', err.message);
                 reject(new AxiosError(err, AxiosError.ERR_BAD_OPTION, null, null, null));
             }
         } else {
             // 发送请求
+            LogUtil.info('http request : %s', config.method.toUpperCase());
             http(httpConfig, resolve, reject);
         }
     })

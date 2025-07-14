@@ -15,7 +15,7 @@
 import hilog from '@ohos.hilog';
 
 export class LogUtil {
-    static DOMAIN = 0xD002230;
+    static DOMAIN = 0x0001;
     static TAG = "[axios]: ";
 
     static debug(message, ...args) {

@@ -19,6 +19,7 @@ import settle from '../../../lib/core/settle';
 import AxiosError from '../../../lib/core/AxiosError';
 import request from '@ohos.request';
 import fs from '@ohos.file.fs';
+import { LogUtil } from '../../LogUtil'
 import { setOptions, judgeMaxContentLength } from './index';
 
 function download(httpConfig, resolve, reject) {
@@ -49,6 +50,7 @@ function download(httpConfig, resolve, reject) {
         httpRequest.requestInStream(url, options, handleRequestResult(httpRequest, response, config, settleResult, reject));
 
     } catch (err) {
+        LogUtil.error('axios download error: %s', err.message);
         handleGlobalError(httpRequest, config, err, reject);
     }
 }
@@ -107,6 +109,7 @@ function onDataReceive(httpRequest, fileStream, config, reject) {
         try {
             handleStream(fileStream, arraybuffer);
         } catch (err) {
+            LogUtil.error('axios onDataReceive error: %s', err.message);
             removeEvent(httpRequest);
             reject(new AxiosError(JSON.stringify(err), AxiosError.ERR_BAD_RESPONSE, config, request, request));
         }

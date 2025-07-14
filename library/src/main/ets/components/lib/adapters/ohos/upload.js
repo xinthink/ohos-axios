@@ -21,6 +21,7 @@ import AxiosError from '../../../lib/core/AxiosError';
 import buffer from '@ohos.buffer';
 import util from '@ohos.util';
 import { setOptions, judgeMaxContentLength } from './index';
+import { LogUtil } from '../../LogUtil'
 
 const part = '/data/storage/';
 
@@ -171,6 +172,7 @@ async function upload(httpConfig, resolve, reject) {
         let url = buildURL(fullPath, config.params, config.paramsSerializer);
         httpRequest.requestInStream(url, options, handleUploadRequest(options, responseHeader, config, reject, resolve, httpRequest, dataFul, resultData));
     } catch (err) {
+        LogUtil.error('upload error: %s', err.message);
         reject(new AxiosError(err, AxiosError.ERR_BAD_OPTION_VALUE, config, null, null));
     }
 }

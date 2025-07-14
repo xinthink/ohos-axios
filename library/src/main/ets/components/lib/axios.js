@@ -17,7 +17,7 @@ import isAxiosError from './helpers/isAxiosError.js';
 import AxiosHeaders from "./core/AxiosHeaders.js";
 import HttpStatusCode from './helpers/HttpStatusCode.js';
 import FormData from './env/classes/FormData.js'
-
+import { LogUtil } from './LogUtil'
 /**
  * Create an instance of Axios
  *
@@ -28,6 +28,8 @@ import FormData from './env/classes/FormData.js'
 function createInstance(defaultConfig) {
   const context = new Axios(defaultConfig);
   const instance = bind(Axios.prototype.request, context);
+
+  LogUtil.info('createInstance');
 
   // Copy axios.prototype to instance
   utils.extend(instance, Axios.prototype, context, {allOwnKeys: true});

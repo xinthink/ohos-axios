@@ -9,6 +9,8 @@ import buildFullPath from './buildFullPath.js';
 import validator from '../helpers/validator.js';
 import AxiosHeaders from './AxiosHeaders.js';
 
+import { LogUtil } from '../LogUtil';
+
 const validators = validator.validators;
 
 /**
@@ -20,6 +22,7 @@ const validators = validator.validators;
  */
 class Axios {
   constructor(instanceConfig) {
+    LogUtil.info('axios constructor');
     this.defaults = instanceConfig;
     this.interceptors = {
       request: new InterceptorManager(),
@@ -38,6 +41,8 @@ class Axios {
   request(configOrUrl, config) {
     /*eslint no-param-reassign:0*/
     // Allow for axios('example/url'[, config]) a la fetch API
+    LogUtil.info('axios request');
+
     if (typeof configOrUrl === 'string') {
       config = config || {};
       config.url = configOrUrl;
@@ -155,6 +160,7 @@ class Axios {
   }
 
   getUri(config) {
+    LogUtil.info('axios getUri: ' + config);
     config = mergeConfig(this.defaults, config);
     const fullPath = buildFullPath(config.baseURL, config.url);
     return buildURL(fullPath, config.params, config.paramsSerializer);
@@ -165,6 +171,7 @@ class Axios {
 utils.forEach(['delete', 'get', 'head', 'options'], function forEachMethodNoData(method) {
   /*eslint func-names:0*/
   Axios.prototype[method] = function(url, config) {
+    LogUtil.info('axios: ' + method);
     return this.request(mergeConfig(config || {}, {
       method,
       url,
@@ -178,6 +185,7 @@ utils.forEach(['post', 'put', 'patch'], function forEachMethodWithData(method) {
 
   function generateHTTPMethod(isForm) {
     return function httpMethod(url, data, config) {
+      LogUtil.info('axios: ' + method);
       return this.request(mergeConfig(config || {}, {
         method,
         headers: isForm ? {
