@@ -185,8 +185,8 @@ export default function AxiosTest() {
         expect(isSuccess(res))
           .assertTrue();
         done();
-      }).catch(() => {
-        expect().assertFail();
+      }).catch((err:Error) => {
+        expect(err.message).assertContain("Parameter error");
         done();
       })
     })

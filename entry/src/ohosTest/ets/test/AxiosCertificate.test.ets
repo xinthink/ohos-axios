@@ -84,8 +84,8 @@ export default function abilityTest() {
       //获取根证书路径
       try {
         let ca: Uint8Array = await context.resourceManager.getRawFileContent("mutualAuth_noPsw/ca.crt");
-        let client: Uint8Array = await context.resourceManager.getRawFileContent("mutualAuth_noPsw/p12/client.p12");
-        let key: Uint8Array = await context.resourceManager.getRawFileContent("mutualAuth_noPsw/p12/client.key");
+        let client: Uint8Array = await context.resourceManager.getRawFileContent("mutualAuth_noPsw/client.p12");
+        let key: Uint8Array = await context.resourceManager.getRawFileContent("mutualAuth_noPsw/client.key");
 
         if (ca != null) {
           path_ca = filesDir + "/ca.crt";
@@ -138,8 +138,8 @@ export default function abilityTest() {
       //获取根证书路径
       try {
         let ca: Uint8Array = await context.resourceManager.getRawFileContent("mutualAuth_noPsw/ca.crt");
-        let client: Uint8Array = await context.resourceManager.getRawFileContent("mutualAuth_noPsw/pem/client.crt");
-        let key: Uint8Array = await context.resourceManager.getRawFileContent("mutualAuth_noPsw/pem/client.key");
+        let client: Uint8Array = await context.resourceManager.getRawFileContent("mutualAuth_noPsw/client.crt");
+        let key: Uint8Array = await context.resourceManager.getRawFileContent("mutualAuth_noPsw/client.key");
 
         if (ca != null) {
           path_ca = filesDir + "/ca.crt";
@@ -191,7 +191,7 @@ export default function abilityTest() {
       //获取根证书路径
       try {
         let ca: Uint8Array = await context.resourceManager.getRawFileContent("mutualAuth_hasPsw/ca.crt");
-        let client: Uint8Array = await context.resourceManager.getRawFileContent("mutualAuth_hasPsw/p12/client.p12");
+        let client: Uint8Array = await context.resourceManager.getRawFileContent("mutualAuth_hasPsw/client.p12");
 
         if (ca != null) {
           path_ca = filesDir + "/ca.crt";
@@ -241,8 +241,8 @@ export default function abilityTest() {
       //获取根证书路径
       try {
         let ca: Uint8Array = await context.resourceManager.getRawFileContent("mutualAuth_hasPsw/ca.crt");
-        let client: Uint8Array = await context.resourceManager.getRawFileContent("mutualAuth_hasPsw/pem/client.crt");
-        let key: Uint8Array = await context.resourceManager.getRawFileContent("mutualAuth_hasPsw/pem/client.key");
+        let client: Uint8Array = await context.resourceManager.getRawFileContent("mutualAuth_hasPsw/client.crt");
+        let key: Uint8Array = await context.resourceManager.getRawFileContent("mutualAuth_hasPsw/client.key");
 
         if (ca != null) {
           path_ca = filesDir + "/ca.crt";
