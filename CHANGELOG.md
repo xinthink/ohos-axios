@@ -1,4 +1,7 @@
 # Changelog
+## [v2.2.7-rc.1] 2025.07
+- Support setting proxy username and password
+
 ## [v2.2.7-rc.0] 2025.06
 - Support remoteValidation to configure the use of system CA or skip verification of remote server CA
 
