@@ -26,27 +26,28 @@ export default function AxiosProxyTest() {
     const proxyHttps = XTS_CONFIG.proxyHttps;
     const proxyHttp = XTS_CONFIG.proxyHttp;
     const host = XTS_CONFIG.host;
+    const port = XTS_CONFIG.port;
 
     it('proxy', 0, async (done: Function) => {
       let startTime = new Date().getTime()
-        axios({
-          url: proxyHttps,
-          method: 'get',
-          proxy:{
-            host: host,
-            port: 8005,
-            exclusionList: []
-          }
-        }).then((res: AxiosResponse) => {
-          let endTime = new Date().getTime();
-          let averageTime = (endTime - startTime) * 1000;
-          hilog.info(DOMAIN, TAG, " proxy averageTime: " + averageTime + ' μs');
-          expect(isSuccess(res)).assertTrue();
-          done();
-        }).catch(() => {
-          expect().assertFail();
-          done();
-        })
+      axios({
+        url: proxyHttps,
+        method: 'get',
+        proxy:{
+          host: host,
+          port: port,
+          exclusionList: []
+        }
+      }).then((res: AxiosResponse) => {
+        let endTime = new Date().getTime();
+        let averageTime = (endTime - startTime) * 1000;
+        hilog.info(DOMAIN, TAG, " proxy averageTime: " + averageTime + ' μs');
+        expect(isSuccess(res)).assertTrue();
+        done();
+      }).catch(() => {
+        expect().assertFail();
+        done();
+      })
     })
 
     it('proxy_http', 1, async (done: Function) => {
@@ -56,7 +57,7 @@ export default function AxiosProxyTest() {
         method: 'get',
         proxy:{
           host: host,
-          port: 8005,
+          port: port,
           exclusionList: []
         }
       }).then((res: AxiosResponse) => {
