@@ -57,6 +57,23 @@ router.get("/tpc/redirect", TpcController.getRedirect);
 // 重定向2
 router.get("/tpc/redirect2", TpcController.getRedirect2);
 
+// GZIP压缩GET请求
+router.get("/tpc/gzipTrans", TpcController.getGzip);
+
+// GZIP压缩POST请求
+router.post("/tpc/gzipTrans", TpcController.postGzip);
+
+// Cache相关接口
+router.get("/tpc/cache/no/cache", TpcController.getNoCache);
+router.get("/tpc/cache/e/tag", TpcController.getETag);
+router.get("/tpc/cache/max/age", TpcController.getMaxAge);
+router.get("/tpc/cache/e/tag/change", TpcController.getETagChange);
+router.get("/tpc/cache/expires", TpcController.getExpires);
+router.get("/tpc/cache/immutable", TpcController.getImmutable);
+router.get("/tpc/cache/last/modified", TpcController.getLastModified);
+router.get("/tpc/cache/last/modified/change", TpcController.getLastModifiedChange);
+
+
 // 主页
 router.get("/", FileController.getHomePage);
 
@@ -72,7 +89,6 @@ router.get("/tpc/getList", FileController.getFileList);
 // 删除文件
 router.get("/tpc/deleteFile", FileController.deleteFile);
 
-router.get("/tpc/gzip", FileController.gzipHeader);
 
 // 上传blob文件
 router.post('/tpc/uploadBlob', bodyParser.raw({ type: 'application/octet-stream', limit: '50mb'}), FileController.uploadFileBlob)
