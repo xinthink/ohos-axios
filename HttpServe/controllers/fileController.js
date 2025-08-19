@@ -40,10 +40,11 @@ const deleteFile = (req, res) => {
  */
 const uploadFile = (req, res) => {
   let data = [];
+  let serverUrl = `${req.protocol}://${req.headers.host}`;
   if (req && req.file) {
     data.push({
       originalname: req.file.originalname,
-      url: `${global.SERVER_URL}/upload/${req.file.originalname}`,
+      url: `${serverUrl}/upload/${req.file.originalname}`,
       size: req.file.size,
       mimetype: req.file.mimetype
     });
@@ -63,11 +64,12 @@ const uploadFile = (req, res) => {
  */
 const uploadMulFile = (req, res) => {
   let data = [];
+  let serverUrl = `${req.protocol}://${req.headers.host}`;
   if (req && req.files) {
     req.files.forEach((file) => {
       let item = {
         originalname: file.originalname,
-        url: `${global.SERVER_URL}/upload/${file.originalname}`,
+        url: `${serverUrl}/upload/${req.file.originalname}`,
         size: file.size,
         mimetype: file.mimetype
       };
@@ -89,6 +91,7 @@ const uploadMulFile = (req, res) => {
  */
 const uploadFileBlob = (req, res) => {
   let headersOption = req.headers
+  let serverUrl = `${req.protocol}://${req.headers.host}`;
   let fileName = JSON.parse(headersOption['Dropbox-API-Arg'] || headersOption['dropbox-api-arg']).path
   const writeStream = fs.createWriteStream('./public/upload/' + fileName)
   writeStream.on("error", (err)=>{
@@ -106,7 +109,7 @@ const uploadFileBlob = (req, res) => {
       code: SUCCESS_CODE,
       msg: "success",
       data: {
-        url: `${global.SERVER_URL}/${'public/upload' + fileName}`,
+        url: `${serverUrl}/${'public/upload' + fileName}`,
       }
     });
   });
@@ -120,11 +123,12 @@ const uploadFileBlob = (req, res) => {
  * @param res response
  */
 const uploadFileBlobs = (req, res) => {
+  let serverUrl = `${req.protocol}://${req.headers.host}`;
   res.send({
     code: SUCCESS_CODE,
     msg: "success",
     data: {
-      url: `${global.SERVER_URL}/${'public/upload' + fileName}`,
+      url: `${serverUrl}/${'public/upload' + fileName}`,
     }
   });
 };
@@ -248,7 +252,8 @@ const gzipHeader = (req, res) => {
     url: "hello world",
     name: "上传文件",
   };
-  let re = zlib.gzip(data);
+
+  let re = zlib.gzipSync(data);
   res.send({
     code: SUCCESS_CODE,
     msg: "上传文件成功",
