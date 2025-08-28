@@ -8,6 +8,7 @@ var app = require('../app');
 var debug = require('debug')('express-server:server');
 var http = require('http');
 var https = require('https');
+var http2 = require('http2')
 var fs = require('fs');
 
 /**
@@ -18,6 +19,9 @@ var port = normalizePort(process.env.PORT || '4000');
 var port_ssl = normalizePort(process.env.PORT_SSL || '4001');
 var port_ssl_passoword = normalizePort(process.env.PORT_SSL_PASSWORD || '4002');
 var port_ssl_no_passoword = normalizePort(process.env.PORT_SSL_NO_PASSWORD || '4003');
+var port_tlsOptions= normalizePort(process.env.PORT_TLSOPTIONS || '4004');
+var port_http2= normalizePort(process.env.PORT_HTTP2 || '4005');
+
 /**
  * create ssl options.
  */
@@ -46,6 +50,21 @@ var options_ssl_no_password = {
 };
 
 
+var options_tlsOptions = {
+  key: fs.readFileSync('./cert_tlsOptions/server.key'),
+  cert: fs.readFileSync('./cert_tlsOptions/server.crt'),
+  ca: fs.readFileSync('./cert_tlsOptions/ca.crt'),
+  minVersion: 'TLSv1.2',
+  maxVersion: 'TLSv1.2',
+};
+
+
+var options_http2 = {
+  key: fs.readFileSync('./cert_http2/server.key'),
+  cert: fs.readFileSync('./cert_http2/server.crt'),
+  ca: fs.readFileSync('./cert_http2/ca.crt'),
+};
+
 
 /**
  * Create HTTP/HTTPs server.
@@ -55,6 +74,41 @@ var server = http.createServer(app);
 var server_ssl = https.createServer(options_ssl, app);
 var server_ssl_password = https.createServer(options_ssl_password, app);
 var server_ssl_no_password = https.createServer(options_ssl_no_password, app);
+var server_tlsOptions = https.createServer(options_tlsOptions, app);
+var server_http2 = http2.createSecureServer(options_http2);
+
+// 处理请求
+server_http2.on('stream', (stream, headers) => {
+  const path = headers[':path'];
+
+  if (path === '/hello' && headers[':method'] === 'GET') {
+    // 设置响应头
+    stream.respond({
+      'content-type': 'application/json',
+      ':status': 200
+    });
+
+    // 发送响应体
+    stream.write(JSON.stringify({
+      message: 'Hello from HTTP/2!',
+      time: new Date().toISOString()
+    }));
+    stream.end();
+  }
+  else if (path === '/' && headers[':method'] === 'GET') {
+    stream.respond({
+      'content-type': 'text/plain',
+      ':status': 200
+    });
+    stream.write('Welcome to HTTP/2 Server');
+    stream.end();
+  }
+  else {
+    // 404 Not Found
+    stream.respond({ ':status': 404 });
+    stream.end('Not Found');
+  }
+});
 
 
 /**
@@ -92,6 +146,22 @@ server_ssl_no_password.listen(port_ssl_no_passoword,'0.0.0.0', ()=>{
 });
 server_ssl_no_password.on('error', onError);
 server_ssl_no_password.on('listening', onListening);
+
+server_tlsOptions.listen(port_tlsOptions,'0.0.0.0', ()=>{
+    let address = server_tlsOptions.address()
+    const host = address.address === '::' ? '0.0.0.0' : address.address;
+    console.log(`Server running at https://${host}:${port_tlsOptions}/`);
+});
+server_tlsOptions.on('error', onError);
+server_tlsOptions.on('listening', onListening);
+
+server_http2.listen(port_http2,'0.0.0.0', ()=>{
+    let address = server_http2.address()
+    const host = address.address === '::' ? '0.0.0.0' : address.address;
+    console.log(`Server running at https://${host}:${port_http2}/`);
+});
+server_http2.on('error', onError);
+server_http2.on('listening', onListening);
 
 /**
  * Normalize a port into a number, string, or false.
