@@ -397,6 +397,72 @@ const getLastModifiedChange = (req, res) => {
 };
 
 
+/**
+ * Set a cookie
+ *
+ * @param req request
+ * @param res response
+ */
+const setCookie = (req, res) => {
+  const cookieName = req.query.name || 'test_cookie';
+  const cookieValue = req.query.value || 'test_value';
+  const maxAge = req.query.maxAge || 3600000; // 1 hour default
+  
+  res.cookie(cookieName, cookieValue, { 
+    maxAge: maxAge,
+    httpOnly: false,
+    secure: false
+  });
+  
+  res.send({
+    code: SUCCESS_CODE,
+    data: {
+      cookieName: cookieName,
+      cookieValue: cookieValue,
+      message: `Cookie '${cookieName}' has been set with value '${cookieValue}'`
+    },
+    msg: 'Cookie set successfully'
+  });
+};
+
+/**
+ * Get all cookies
+ *
+ * @param req request
+ * @param res response
+ */
+const getCookies = (req, res) => {
+  res.send({
+    code: SUCCESS_CODE,
+    data: {
+      cookies: req.cookies,
+      message: 'All cookies retrieved'
+    },
+    msg: 'Cookies retrieved successfully'
+  });
+};
+
+/**
+ * Delete a cookie
+ *
+ * @param req request
+ * @param res response
+ */
+const deleteCookie = (req, res) => {
+  const cookieName = req.query.name || 'test_cookie';
+  
+  res.clearCookie(cookieName);
+  
+  res.send({
+    code: SUCCESS_CODE,
+    data: {
+      cookieName: cookieName,
+      message: `Cookie '${cookieName}' has been deleted`
+    },
+    msg: 'Cookie deleted successfully'
+  });
+};
+
 module.exports = {
   baseSetting,
   getTpcList,
@@ -417,4 +483,7 @@ module.exports = {
   getImmutable,
   getLastModified,
   getLastModifiedChange,
+  setCookie,
+  getCookies,
+  deleteCookie,
 };

@@ -28,6 +28,18 @@ npm i
 | cert  | 基础https服务器    |
 | cert_password  | 带密码tls双向校验服务器 |
 | cert_no_password  | 无密码tls双向校验服务器 |
+| cert_tlsOptions  | TLS选项服务器 |
+| cert_http2  | HTTP/2服务器 |
+
+> 生成证书
+
+可以使用提供的脚本自动生成所有测试证书：
+
+```bash
+./generate-certificates.sh
+```
+
+该脚本会生成所有必需的证书文件，包括CA证书和服务器证书。
 
 > 运行服务器
 

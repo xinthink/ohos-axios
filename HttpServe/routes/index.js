@@ -73,6 +73,11 @@ router.get("/tpc/cache/immutable", TpcController.getImmutable);
 router.get("/tpc/cache/last/modified", TpcController.getLastModified);
 router.get("/tpc/cache/last/modified/change", TpcController.getLastModifiedChange);
 
+// Cookie相关接口
+router.get("/tpc/cookie/set", TpcController.setCookie);
+router.get("/tpc/cookie/get", TpcController.getCookies);
+router.get("/tpc/cookie/delete", TpcController.deleteCookie);
+
 
 // 主页
 router.get("/", FileController.getHomePage);

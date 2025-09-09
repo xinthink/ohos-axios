@@ -15,12 +15,12 @@ var fs = require('fs');
  * Get port from environment and store in Express.
  */
 
-var port = normalizePort(process.env.PORT || '4000');
-var port_ssl = normalizePort(process.env.PORT_SSL || '4001');
-var port_ssl_passoword = normalizePort(process.env.PORT_SSL_PASSWORD || '4002');
-var port_ssl_no_passoword = normalizePort(process.env.PORT_SSL_NO_PASSWORD || '4003');
-var port_tlsOptions= normalizePort(process.env.PORT_TLSOPTIONS || '4004');
-var port_http2= normalizePort(process.env.PORT_HTTP2 || '4005');
+var port = normalizePort(process.env.PORT || '8000');
+var port_ssl = normalizePort(process.env.PORT_SSL || '8001');
+var port_ssl_passoword = normalizePort(process.env.PORT_SSL_PASSWORD || '8002');
+var port_ssl_no_passoword = normalizePort(process.env.PORT_SSL_NO_PASSWORD || '8003');
+var port_tlsOptions= normalizePort(process.env.PORT_TLSOPTIONS || '8004');
+var port_http2= normalizePort(process.env.PORT_HTTP2 || '8005');
 
 /**
  * create ssl options.
